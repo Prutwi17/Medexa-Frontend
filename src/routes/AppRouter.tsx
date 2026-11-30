@@ -51,7 +51,6 @@ import { RiderDashboardPage } from '@/pages/rider/RiderDashboardPage';
 import { RiderDeliveryDetailPage } from '@/pages/rider/RiderDeliveryDetailPage';
 import { RiderEarningsPage } from '@/pages/rider/RiderEarningsPage';
 import { RiderProfilePage } from '@/pages/rider/RiderProfilePage';
-import { PortalWorkspacePage } from '@/pages/portals/PortalWorkspacePage';
 import { AboutPage } from '@/pages/public/AboutPage';
 import { ContactPage } from '@/pages/public/ContactPage';
 import { HelpFaqPage } from '@/pages/public/HelpFaqPage';
@@ -158,17 +157,7 @@ export function AppRouter() {
           <Route path="deliveries" element={<AdminDeliveriesPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="medicines" element={<AdminMedicinesPage />} />
-          <Route
-            path="users"
-            element={
-              <PortalWorkspacePage
-                role="ADMIN"
-                title="Users &amp; Rider Verification"
-                subtitle="Manage customer, pharmacy, and rider accounts and approve rider onboarding."
-                modules={['User Directory', 'Rider Verification']}
-              />
-            }
-          />
+          <Route path="users" element={<Navigate to={ROUTES.ADMIN_RIDERS} replace />} />
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="payouts" element={<AdminPayoutsPage />} />

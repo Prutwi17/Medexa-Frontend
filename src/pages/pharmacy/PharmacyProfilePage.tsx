@@ -153,8 +153,27 @@ export function PharmacyProfilePage() {
     },
   });
 
-  if (profileQuery.isLoading || !profileQuery.data) {
+  if (profileQuery.isLoading) {
     return <PageLoader message="Loading pharmacy profile..." />;
+  }
+
+  if (profileQuery.isError || !profileQuery.data) {
+    return (
+      <AlertBanner
+        variant="error"
+        title="Unable to load pharmacy profile"
+        description={
+          profileQuery.error
+            ? normalizeApiError(profileQuery.error).message
+            : 'Please try again.'
+        }
+        action={
+          <Button size="sm" variant="outline" onClick={() => void profileQuery.refetch()}>
+            Retry
+          </Button>
+        }
+      />
+    );
   }
 
   const profile = profileQuery.data;

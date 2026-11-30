@@ -126,18 +126,12 @@ export function GoogleSignInButton({
       size: 'large',
       text,
       shape: 'rectangular',
-      width: 360,
+      width: Math.min(360, container.clientWidth || 320),
     });
   }, [sdkReady, role, text, navigate, setSession, onError]);
 
   if (!env.googleClientId) {
-    return (
-      <AlertBanner
-        variant="info"
-        title="Google Sign-In awaiting Client ID"
-        description="Set VITE_GOOGLE_CLIENT_ID in Medexa-Frontend/.env to enable Google OAuth authentication."
-      />
-    );
+    return null;
   }
 
   if (loadFailed) {

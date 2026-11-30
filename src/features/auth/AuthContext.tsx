@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { authApi } from '@/features/auth/authApi';
 import { registerAuthBridge, setAccessToken } from '@/lib/apiClient';
+import { queryClient } from '@/lib/queryClient';
 import type { AuthTokenResponse, AuthUser } from '@/types/auth';
 
 interface AuthContextValue {
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(null);
     setTokenState(null);
     setUser(null);
+    queryClient.clear();
   }, []);
 
   useEffect(() => {

@@ -157,7 +157,7 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Recent Notifications"
-          className="absolute end-0 z-40 mt-2 w-80 sm:w-96 overflow-hidden rounded-[var(--medexa-radius-lg)] border border-border-subtle bg-surface-canvas shadow-[var(--medexa-shadow-md)]"
+          className="fixed inset-x-3 top-16 z-40 sm:absolute sm:inset-x-auto sm:end-0 sm:top-auto sm:mt-2 sm:w-96 overflow-hidden rounded-[var(--medexa-radius-lg)] border border-border-subtle bg-surface-canvas shadow-[var(--medexa-shadow-md)]"
         >
           <div className="flex items-center justify-between border-b border-border-subtle bg-surface-soft px-4 py-3">
             <div className="flex items-center gap-2">

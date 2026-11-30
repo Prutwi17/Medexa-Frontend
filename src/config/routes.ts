@@ -34,6 +34,7 @@ export const ROUTES = {
   CUSTOMER_PRESCRIPTIONS: '/customer/prescriptions',
   CUSTOMER_ORDERS: '/customer/orders',
   CUSTOMER_ORDER_DETAIL: '/customer/orders/:orderId',
+  CUSTOMER_REVIEWS: '/customer/reviews',
   CUSTOMER_ADDRESSES: '/customer/addresses',
   CUSTOMER_PROFILE: '/customer/profile',
 
@@ -68,6 +69,9 @@ export const ROUTES = {
   ADMIN_ORDERS: '/admin/orders',
   ADMIN_PAYMENTS: '/admin/payments',
   ADMIN_PAYOUTS: '/admin/payouts',
+  ADMIN_COUPONS: '/admin/coupons',
+  ADMIN_REVIEWS: '/admin/reviews',
+  ADMIN_REPORTS: '/admin/reports',
   ADMIN_AUDIT_LOGS: '/admin/audit-logs',
   ADMIN_SETTINGS: '/admin/settings',
 

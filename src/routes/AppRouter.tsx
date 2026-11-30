@@ -2,13 +2,20 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { PortalLayout } from '@/components/layout/PortalLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { ROUTES } from '@/config/routes';
+import { AdminAuditLogsPage } from '@/pages/admin/AdminAuditLogsPage';
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
+import { AdminCouponsPage } from '@/pages/admin/AdminCouponsPage';
+import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminDeliveriesPage } from '@/pages/admin/AdminDeliveriesPage';
 import { AdminMedicinesPage } from '@/pages/admin/AdminMedicinesPage';
 import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
 import { AdminPaymentsPage } from '@/pages/admin/AdminPaymentsPage';
+import { AdminPayoutsPage } from '@/pages/admin/AdminPayoutsPage';
 import { AdminPharmaciesPage } from '@/pages/admin/AdminPharmaciesPage';
+import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
+import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
 import { AdminRidersPage } from '@/pages/admin/AdminRidersPage';
+import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
 import { AdminLoginPage } from '@/pages/auth/AdminLoginPage';
 import { CustomerLoginPage } from '@/pages/auth/CustomerLoginPage';
 import { CustomerRegisterPage } from '@/pages/auth/CustomerRegisterPage';
@@ -28,6 +35,7 @@ import { CustomerOrdersPage } from '@/pages/customer/CustomerOrdersPage';
 import { CustomerPaymentsPage } from '@/pages/customer/CustomerPaymentsPage';
 import { CustomerPrescriptionsPage } from '@/pages/customer/CustomerPrescriptionsPage';
 import { CustomerProfilePage } from '@/pages/customer/CustomerProfilePage';
+import { CustomerReviewsPage } from '@/pages/customer/CustomerReviewsPage';
 import { CustomerWishlistPage } from '@/pages/customer/CustomerWishlistPage';
 import { CheckoutPaymentStatusPage } from '@/pages/customer/CheckoutPaymentStatusPage';
 import { OrderConfirmationPage } from '@/pages/customer/OrderConfirmationPage';
@@ -35,6 +43,7 @@ import { PharmacyDashboardPage } from '@/pages/pharmacy/PharmacyDashboardPage';
 import { PharmacyInventoryPage } from '@/pages/pharmacy/PharmacyInventoryPage';
 import { PharmacyMedicinesPage } from '@/pages/pharmacy/PharmacyMedicinesPage';
 import { PharmacyOrdersPage } from '@/pages/pharmacy/PharmacyOrdersPage';
+import { PharmacyPayoutsPage } from '@/pages/pharmacy/PharmacyPayoutsPage';
 import { PharmacyPrescriptionsPage } from '@/pages/pharmacy/PharmacyPrescriptionsPage';
 import { PharmacyProfilePage } from '@/pages/pharmacy/PharmacyProfilePage';
 import { RiderAssignmentsPage } from '@/pages/rider/RiderAssignmentsPage';
@@ -106,6 +115,7 @@ export function AppRouter() {
           <Route path="prescriptions" element={<CustomerPrescriptionsPage />} />
           <Route path="orders" element={<CustomerOrdersPage />} />
           <Route path="orders/:orderId" element={<CustomerOrderDetailPage />} />
+          <Route path="reviews" element={<CustomerReviewsPage />} />
           <Route path="addresses" element={<CustomerAddressesPage />} />
           <Route path="profile" element={<CustomerProfilePage />} />
         </Route>
@@ -121,17 +131,7 @@ export function AppRouter() {
           <Route path="inventory" element={<PharmacyInventoryPage />} />
           <Route path="prescriptions" element={<PharmacyPrescriptionsPage />} />
           <Route path="orders" element={<PharmacyOrdersPage />} />
-          <Route
-            path="payouts"
-            element={
-              <PortalWorkspacePage
-                role="PHARMACY"
-                title="Settlement &amp; Payout Ledger"
-                subtitle="Review net pharmacy earnings, platform commissions, and payout disbursements."
-                modules={['Pharmacy Payouts', 'Settlement Transactions']}
-              />
-            }
-          />
+          <Route path="payouts" element={<PharmacyPayoutsPage />} />
         </Route>
       </Route>
 
@@ -152,17 +152,7 @@ export function AppRouter() {
       <Route element={<ProtectedRoute allowedRoles={['ADMIN']} loginPath={ROUTES.ADMIN_LOGIN} />}>
         <Route path={ROUTES.ADMIN_ROOT} element={<PortalLayout role="ADMIN" />}>
           <Route index element={<Navigate to={ROUTES.ADMIN_DASHBOARD} replace />} />
-          <Route
-            path="dashboard"
-            element={
-              <PortalWorkspacePage
-                role="ADMIN"
-                title="Medexa Operations Admin"
-                subtitle="Oversee pharmacy licensing, medicine approvals, compliance, payouts, and audit logs."
-                modules={['Pharmacy Verification', 'Medicine Approvals', 'Orders & Refunds', 'Payouts', 'Audit Logs']}
-              />
-            }
-          />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
           <Route path="pharmacies" element={<AdminPharmaciesPage />} />
           <Route path="riders" element={<AdminRidersPage />} />
           <Route path="deliveries" element={<AdminDeliveriesPage />} />
@@ -181,39 +171,12 @@ export function AppRouter() {
           />
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
-          <Route
-            path="payouts"
-            element={
-              <PortalWorkspacePage
-                role="ADMIN"
-                title="Payout &amp; Earnings Ledgers"
-                subtitle="Reconcile pharmacy settlements and delivery rider payout batches."
-                modules={['Pharmacy Payouts', 'Rider Earnings']}
-              />
-            }
-          />
-          <Route
-            path="audit-logs"
-            element={
-              <PortalWorkspacePage
-                role="ADMIN"
-                title="Platform Audit Logs"
-                subtitle="Inspect correlation-traced compliance, prescription, and financial events."
-                modules={['Audit Trail', 'Correlation ID Lookup']}
-              />
-            }
-          />
-          <Route
-            path="settings"
-            element={
-              <PortalWorkspacePage
-                role="ADMIN"
-                title="System Settings"
-                subtitle="Configure platform operational thresholds stored in MySQL system_settings."
-                modules={['Platform Configuration', 'Compliance Thresholds']}
-              />
-            }
-          />
+          <Route path="payouts" element={<AdminPayoutsPage />} />
+          <Route path="coupons" element={<AdminCouponsPage />} />
+          <Route path="reviews" element={<AdminReviewsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
       </Route>
 

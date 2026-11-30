@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ArrowLeft, LogOut, Menu, X } from 'lucide-react';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 import { Badge, BrandLogo, Button } from '@/components/ui';
 import { PORTAL_LABELS, PORTAL_NAV_BY_ROLE } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
@@ -127,6 +128,7 @@ export function PortalLayout({ role }: PortalLayoutProps) {
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <Badge variant="neutral">{role}</Badge>
             <Button
               variant="ghost"

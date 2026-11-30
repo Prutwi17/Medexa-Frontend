@@ -230,7 +230,7 @@ export function HomePage() {
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full min-h-11 rounded-[var(--medexa-radius-md)] bg-transparent ps-10 pe-3 text-base text-ink-primary placeholder:text-ink-muted focus:outline-none"
+                    className="w-full min-h-11 rounded-[var(--medexa-radius-md)] bg-transparent ps-10 pe-3 text-base text-ink-primary placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   />
                 </div>
                 <Button type="submit" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>

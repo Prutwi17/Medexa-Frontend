@@ -155,9 +155,9 @@ export function AdminDashboardPage() {
       icon: CreditCard,
     },
     {
-      label: 'Total Refunds',
-      value: formatCurrency(stats.totalRefunds),
-      description: 'Processed customer refunds',
+      label: 'Processed Refunds',
+      value: `${stats.processedRefundsCount.toLocaleString()} (${stats.pendingRefundsCount} pending)`,
+      description: 'Settled & pending customer refunds',
       icon: RotateCcw,
     },
     {
@@ -167,9 +167,9 @@ export function AdminDashboardPage() {
       icon: Wallet,
     },
     {
-      label: 'Rider Earnings',
-      value: formatCurrency(stats.riderEarnings),
-      description: 'Accrued fleet delivery fees',
+      label: 'Paid Pharmacy Payouts',
+      value: formatCurrency(stats.paidPayoutsAmount),
+      description: `Commission: ${formatCurrency(stats.totalPlatformCommission)}`,
       icon: Banknote,
     },
   ];

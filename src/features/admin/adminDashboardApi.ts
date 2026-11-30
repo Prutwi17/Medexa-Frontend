@@ -50,10 +50,12 @@ export interface DashboardStats {
   activeDeliveries: number;
   completedDeliveries: number;
   totalPayments: number;
-  totalRefunds: number;
+  processedRefundsCount: number;
+  pendingRefundsCount: number;
   pendingPayouts: number;
-  riderEarnings: number;
+  paidPayoutsAmount: number;
   totalPlatformCommission: number;
+  pendingRiderStatementsCount: number;
 }
 
 export async function fetchDashboardStats(): Promise<DashboardStats> {
@@ -71,9 +73,11 @@ export async function fetchDashboardStats(): Promise<DashboardStats> {
     activeDeliveries: raw.activeDeliveries ?? 0,
     completedDeliveries: raw.completedDeliveries ?? 0,
     totalPayments: Number(raw.totalCapturedPaymentAmount ?? 0),
-    totalRefunds: raw.processedRefundsCount ?? 0,
+    processedRefundsCount: raw.processedRefundsCount ?? 0,
+    pendingRefundsCount: raw.pendingRefundsCount ?? 0,
     pendingPayouts: Number(raw.pendingPayoutsAmount ?? 0),
-    riderEarnings: Number(raw.paidPayoutsAmount ?? 0),
+    paidPayoutsAmount: Number(raw.paidPayoutsAmount ?? 0),
     totalPlatformCommission: Number(raw.totalPlatformCommission ?? 0),
+    pendingRiderStatementsCount: raw.pendingRiderStatementsCount ?? 0,
   };
 }

@@ -177,7 +177,7 @@ export function HomePage() {
 
         {/* Upper Layer (z-10): Transparent PNG Doctor Cutout — opaque over background accents */}
         <img
-          src="/images/hero-doctor.png"
+          src="/images/hero-doctor.png?v=2"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
           className="hidden sm:block pointer-events-none absolute bottom-0 right-[2%] z-10 h-[92%] max-h-[610px] w-auto object-contain object-bottom lg:right-[6%]"
         />

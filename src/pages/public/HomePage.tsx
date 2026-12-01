@@ -147,15 +147,15 @@ export function HomePage() {
   return (
     <div>
       {/* Full-Width Horizontal Hero Banner */}
-      <section className="relative overflow-hidden border-b border-border-subtle bg-[#e9f7f4]">
+      <section className="relative min-h-[380px] overflow-hidden border-b border-border-subtle bg-[#eef8f5] lg:min-h-[430px]">
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="absolute inset-0 h-full w-full object-cover object-[75%_20%] sm:object-right-top"
+          className="hidden sm:block absolute inset-0 h-full w-full object-cover object-right"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/15 lg:via-white/80 lg:to-transparent"
+          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#eef8f5] via-[#eef8f5]/75 to-transparent lg:w-1/2"
         />
 
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">

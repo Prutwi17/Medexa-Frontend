@@ -6,7 +6,10 @@ import {
   FolderTree,
   Headset,
   MapPin,
+  Pill,
   Search,
+  ShieldCheck,
+  Truck,
 } from 'lucide-react';
 import { MedicineProductCard } from '@/components/storefront/MedicineProductCard';
 import { AlertBanner, Badge, Button, Card, Modal } from '@/components/ui';
@@ -147,41 +150,42 @@ export function HomePage() {
   return (
     <div>
       {/* Full-Viewport Horizontal Hero Banner */}
-      <section className="relative flex min-h-[calc(100dvh-4rem)] items-center overflow-hidden border-b border-border-subtle bg-[#eef8f5]">
+      <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#e1f3ec]">
+        {/* Doctor image on right side seamlessly blended */}
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="hidden sm:block absolute inset-0 h-full w-full object-cover object-right-top"
+          className="hidden sm:block pointer-events-none absolute inset-0 h-full w-full object-cover object-right-top"
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#eef8f5] via-[#eef8f5]/80 to-transparent lg:w-1/2"
+          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#f3faf7] via-[#f0f9f5]/85 to-transparent lg:w-[54%]"
         />
 
-        <div className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="relative mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-12">
           <div className="max-w-xl">
-            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem] lg:leading-[1.18]">
+            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.35rem] lg:leading-[1.18]">
               Your trusted
-              <br />
-              online pharmacy
-              <br />
-              for genuine medicines
-              <br />
-              &amp; wellness care.
+              <span className="mt-1 block text-4xl font-extrabold text-[#046c4e] sm:text-5xl lg:text-[3.1rem] lg:leading-[1.1]">
+                online pharmacy
+              </span>
+              <span className="mt-1 block text-2xl font-bold text-ink-primary sm:text-3xl lg:text-[1.85rem]">
+                for genuine medicines &amp; wellness care.
+              </span>
             </h1>
 
-            {/* Primary Search Bar */}
+            {/* Pill Search Bar */}
             <search className="mt-7">
               <form
                 onSubmit={handleSearch}
-                className="flex flex-col gap-2 rounded-[var(--medexa-radius-lg)] border border-border-strong bg-surface-canvas p-2 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 rounded-full border border-border-subtle bg-white p-1.5 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center"
               >
                 <label htmlFor="hero-medicine-search" className="visually-hidden">
                   Search medicines by name, brand, or composition
                 </label>
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute inset-inline-start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+                    className="pointer-events-none absolute inset-inline-start-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -194,35 +198,52 @@ export function HomePage() {
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full min-h-11 rounded-[var(--medexa-radius-md)] bg-transparent ps-10 pe-3 text-base text-ink-primary placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                    className="w-full min-h-11 rounded-full bg-transparent ps-11 pe-4 text-sm sm:text-base text-ink-primary placeholder:text-ink-muted focus:outline-none"
                   />
                 </div>
-                <Button type="submit" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                <Button
+                  type="submit"
+                  size="md"
+                  className="rounded-full px-6"
+                  rightIcon={<ArrowRight className="h-4 w-4" />}
+                >
                   Search
                 </Button>
               </form>
             </search>
 
-            {/* 2 Primary Hero Buttons: Explore Medicine & Customer Support */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            {/* 2 Pill Hero Buttons: Explore Medicine & Customer Support */}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link to={ROUTES.MEDICINES}>
-                <Button variant="primary" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="rounded-full px-5 shadow-sm"
+                  leftIcon={<Pill className="h-4 w-4" />}
+                  rightIcon={<ArrowRight className="h-4 w-4" />}
+                >
                   Explore Medicine
                 </Button>
               </Link>
               <Link to={ROUTES.CONTACT}>
-                <Button variant="outline" size="md" leftIcon={<Headset className="h-4 w-4" />}>
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="rounded-full bg-white px-5 shadow-xs"
+                  leftIcon={<Headset className="h-4 w-4" />}
+                >
                   Customer Support
                 </Button>
               </Link>
             </div>
 
+            {/* Pincode Delivery Check Card */}
             <form
               onSubmit={handlePostalCheck}
-              className="mt-5 flex flex-col gap-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/95 p-3 shadow-xs sm:flex-row sm:items-center"
+              className="mt-5 flex flex-col gap-2 rounded-2xl border border-border-subtle bg-white/95 p-3 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary shrink-0">
-                <MapPin className="h-4 w-4 text-brand-700" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary shrink-0 px-1">
+                <MapPin className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
                 <span>Check Delivery:</span>
               </div>
               <label htmlFor="home-postal-check" className="visually-hidden">
@@ -236,15 +257,15 @@ export function HomePage() {
                 value={postalInput}
                 onChange={(e) => setPostalInput(e.target.value)}
                 placeholder="Enter pincode (e.g. 560038)"
-                className="min-h-9 flex-1 rounded-[var(--medexa-radius-sm)] border border-border-subtle bg-surface-soft px-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+                className="min-h-9 flex-1 rounded-xl border border-border-subtle bg-surface-soft px-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
               />
-              <Button type="submit" size="sm" variant="outline" loading={zoneCheckMutation.isPending}>
+              <Button type="submit" size="sm" variant="outline" className="rounded-xl" loading={zoneCheckMutation.isPending}>
                 Verify Pincode
               </Button>
             </form>
 
             {zoneResult && (
-              <div className="mt-3 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/95 p-3 text-xs">
+              <div className="mt-3 rounded-xl border border-border-subtle bg-white/95 p-3 text-xs shadow-xs">
                 {zoneResult.serviceable ? (
                   <div className="space-y-1">
                     <p className="font-semibold text-brand-800">
@@ -269,6 +290,22 @@ export function HomePage() {
                 )}
               </div>
             )}
+
+            {/* Compact Bottom-Left Trust Highlights */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-secondary">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
+                <span>Genuine Medicines</span>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Truck className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
+                <span>Fast &amp; Reliable Delivery</span>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Headset className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
+                <span>Customer Support</span>
+              </span>
+            </div>
           </div>
         </div>
       </section>

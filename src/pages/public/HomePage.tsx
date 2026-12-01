@@ -151,15 +151,39 @@ export function HomePage() {
     <div>
       {/* Full-Viewport Horizontal Hero Banner */}
       <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#e1f3ec]">
+        {/* Decorative Mint Circle, Medical Crosses (+), and Bottom Wave */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute right-[8%] top-1/2 -translate-y-1/2 h-[380px] w-[380px] rounded-full bg-[#cfece2]/55 blur-[1px] lg:h-[460px] lg:w-[460px]"
+        />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 160"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 h-28 w-full sm:h-36"
+        >
+          <path
+            d="M0,64 C280,10 520,120 860,72 C1140,32 1320,88 1440,54 L1440,160 L0,160 Z"
+            fill="#d9f0e7"
+            fillOpacity="0.65"
+          />
+        </svg>
+        <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 text-[#8ec9b6]/55">
+          <span className="absolute right-[38%] top-[16%] text-3xl font-bold select-none">+</span>
+          <span className="absolute right-[6%] top-[22%] text-2xl font-bold select-none">+</span>
+          <span className="absolute right-[42%] bottom-[22%] text-2xl font-bold select-none">+</span>
+          <span className="absolute right-[5%] bottom-[34%] text-xl font-bold select-none">+</span>
+        </div>
+
         {/* Doctor image on right side seamlessly blended */}
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="hidden sm:block pointer-events-none absolute inset-0 h-full w-full object-cover object-right-top"
+          className="hidden sm:block pointer-events-none absolute inset-0 h-full w-full object-cover object-right-top mix-blend-multiply"
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#f3faf7] via-[#f0f9f5]/85 to-transparent lg:w-[54%]"
+          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#f3faf7] via-[#f0f9f5]/85 to-transparent lg:w-[52%]"
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-12">
@@ -185,7 +209,7 @@ export function HomePage() {
                 </label>
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute inset-inline-start-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -292,19 +316,37 @@ export function HomePage() {
             )}
 
             {/* Compact Bottom-Left Trust Highlights */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-secondary">
-              <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
-                <span>Genuine Medicines</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Truck className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
-                <span>Fast &amp; Reliable Delivery</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Headset className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
-                <span>Customer Support</span>
-              </span>
+            <div className="mt-7 flex flex-wrap items-center gap-5 sm:gap-7">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-6 w-6 fill-[#046c4e] text-white shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+                  Genuine
+                  <br />
+                  Medicines
+                </span>
+              </div>
+
+              <div aria-hidden="true" className="hidden sm:block h-7 w-px bg-[#046c4e]/20" />
+
+              <div className="flex items-center gap-2.5">
+                <Truck className="h-6 w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+                  Fast &amp; Reliable
+                  <br />
+                  Delivery
+                </span>
+              </div>
+
+              <div aria-hidden="true" className="hidden sm:block h-7 w-px bg-[#046c4e]/20" />
+
+              <div className="flex items-center gap-2.5">
+                <Headset className="h-6 w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+                  24/7 Customer
+                  <br />
+                  Support
+                </span>
+              </div>
             </div>
           </div>
         </div>

@@ -38,7 +38,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
       <div className="relative flex items-center">
         {leftAddon && (
-          <span className="pointer-events-none absolute inset-inline-start-3 text-ink-muted inline-flex">
+          <span className="pointer-events-none absolute left-3.5 text-ink-muted inline-flex">
             {leftAddon}
           </span>
         )}
@@ -63,7 +63,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {...props}
         />
         {rightAddon && (
-          <span className="absolute inset-inline-end-3 text-ink-muted inline-flex">{rightAddon}</span>
+          <span className="absolute right-3.5 text-ink-muted inline-flex">{rightAddon}</span>
         )}
       </div>
 

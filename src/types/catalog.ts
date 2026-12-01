@@ -88,15 +88,55 @@ export interface MedicineImage {
   displayOrder: number;
 }
 
+export interface PharmacyOffer {
+  inventoryId: number;
+  pharmacyId: number;
+  pharmacyName: string;
+  pharmacyCity: string;
+  sellingPrice: number;
+  mrpPrice: number;
+  availableQuantity: number;
+}
+
+export interface PharmacyInventoryRecord {
+  id: number;
+  pharmacyId: number;
+  pharmacyName: string;
+  medicineId: number;
+  medicineName: string;
+  genericName?: string | null;
+  brand: string;
+  strength?: string | null;
+  packSize: string;
+  categoryName: string;
+  sellingPrice: number;
+  mrpPrice: number;
+  availableQuantity: number;
+  minimumStock: number;
+  active: boolean;
+  prescriptionRequired: boolean;
+  updatedAt: string;
+}
+
+export interface CsvImportResult {
+  totalRows: number;
+  importedCount: number;
+  skippedDuplicatesCount: number;
+  errorCount: number;
+  errors: string[];
+}
+
 export interface PharmacyMedicine {
   id: number;
   categoryId: number;
   categoryName: string;
-  pharmacyId: number;
+  pharmacyId?: number | null;
   pharmacyName: string;
   name: string;
+  genericName?: string | null;
   slug: string;
   brand: string;
+  strength?: string | null;
   manufacturer: string;
   composition: string;
   dosageForm: string;
@@ -118,8 +158,10 @@ export interface PharmacyMedicine {
 export interface PublicMedicine {
   id: number;
   name: string;
+  genericName?: string | null;
   slug: string;
   brand: string;
+  strength?: string | null;
   manufacturer: string;
   composition: string;
   dosageForm: string;
@@ -138,12 +180,13 @@ export interface PublicMedicine {
   categoryId: number;
   categoryName: string;
   categorySlug: string;
-  pharmacyId: number;
+  pharmacyId?: number | null;
   pharmacyName: string;
   pharmacySlug: string;
   pharmacyCity: string;
   primaryImageUrl?: string | null;
   images: MedicineImage[];
+  pharmacyOffers?: PharmacyOffer[];
 }
 
 export interface MedicineBatch {

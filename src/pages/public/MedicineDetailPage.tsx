@@ -217,7 +217,10 @@ export function MedicineDetailPage() {
 
             <h1 className="mt-3 text-2xl font-bold text-ink-primary sm:text-3xl">{med.name}</h1>
             <p className="mt-1 text-sm font-medium text-ink-secondary">
-              {med.brand} • Manufactured by {med.manufacturer}
+              {med.brand}
+              {med.genericName ? ` • Generic: ${med.genericName}` : ''}
+              {med.strength ? ` • ${med.strength}` : ''}
+              {` • Manufactured by ${med.manufacturer}`}
             </p>
           </div>
 
@@ -353,6 +356,18 @@ export function MedicineDetailPage() {
                 <dt className="text-xs text-ink-muted">Active Composition</dt>
                 <dd className="font-medium text-ink-primary">{med.composition}</dd>
               </div>
+              {med.genericName && (
+                <div>
+                  <dt className="text-xs text-ink-muted">Generic Name</dt>
+                  <dd className="font-medium text-ink-primary">{med.genericName}</dd>
+                </div>
+              )}
+              {med.strength && (
+                <div>
+                  <dt className="text-xs text-ink-muted">Strength</dt>
+                  <dd className="font-medium text-ink-primary">{med.strength}</dd>
+                </div>
+              )}
               <div>
                 <dt className="text-xs text-ink-muted">Dosage Form</dt>
                 <dd className="font-medium text-ink-primary">{med.dosageForm}</dd>
@@ -366,11 +381,38 @@ export function MedicineDetailPage() {
                 <dd className="inline-flex items-center gap-1.5 font-medium text-ink-primary">
                   <Building2 className="h-4 w-4 text-brand-700" aria-hidden="true" />
                   <span>
-                    {med.pharmacyName} ({med.pharmacyCity})
+                    {med.pharmacyName}
+                    {med.pharmacyCity ? ` (${med.pharmacyCity})` : ''}
                   </span>
                 </dd>
               </div>
             </dl>
+            {med.pharmacyOffers && med.pharmacyOffers.length > 0 && (
+              <div className="mt-4 border-t border-border-subtle pt-4 space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  Available Pharmacies ({med.pharmacyOffers.length})
+                </h3>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {med.pharmacyOffers.map((offer) => (
+                    <div
+                      key={offer.inventoryId}
+                      className="flex items-center justify-between rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-ink-primary">{offer.pharmacyName}</p>
+                        <p className="text-ink-muted">{offer.pharmacyCity}</p>
+                      </div>
+                      <div className="text-right tabular-nums">
+                        <p className="font-bold text-ink-primary">₹{offer.sellingPrice.toFixed(2)}</p>
+                        <p className={offer.availableQuantity > 0 ? 'text-brand-800' : 'text-[#b42318]'}>
+                          {offer.availableQuantity > 0 ? `${offer.availableQuantity} in stock` : 'Out of stock'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {med.description && (
               <div className="mt-4 border-t border-border-subtle pt-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Description</h3>

@@ -89,7 +89,7 @@ export function CustomerLoginPage() {
         )}
 
         <div className="mt-5">
-          <GoogleSignInButton role="CUSTOMER" text="signin_with" onError={setServerError} />
+          <GoogleSignInButton role="CUSTOMER" text="continue_with" onError={setServerError} />
         </div>
 
         <div className="my-5 flex items-center gap-3">

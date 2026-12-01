@@ -3,54 +3,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Building2,
-  CheckCircle2,
   FileCheck2,
   FolderTree,
-  Lock,
   MapPin,
-  Pill,
   Search,
-  ShieldCheck,
 } from 'lucide-react';
 import { MedicineProductCard } from '@/components/storefront/MedicineProductCard';
-import { AlertBanner, Badge, Button, Card, CardDescription, CardTitle, Modal } from '@/components/ui';
+import { AlertBanner, Badge, Button, Card, Modal } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import { resolveMediaUrl } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
-import { useHealthCheck } from '@/features/system/useHealthCheck';
 import { normalizeApiError } from '@/lib/errorHandler';
 import type { PublicMedicine } from '@/types/catalog';
 import type { DeliveryZoneCheck } from '@/types/storefront';
-
-const TRUST_PILLARS = [
-  {
-    icon: ShieldCheck,
-    title: 'Verified Partner Pharmacies',
-    description:
-      'Partner pharmacies undergo drug license verification and registered pharmacist review before listing any medicine.',
-  },
-  {
-    icon: FileCheck2,
-    title: 'Strict Rx Gatekeeping',
-    description:
-      'Schedule H, H1, and X medicines require pharmacist prescription approval before entering dispatch. Zero automatic substitution.',
-  },
-  {
-    icon: Pill,
-    title: 'FEFO Batch & Expiry Control',
-    description:
-      'Real-time batch reservations track manufacturing dates, shelf life, and exact stock availability across every pharmacy.',
-  },
-  {
-    icon: Lock,
-    title: 'Delivery Zone & OTP Verification',
-    description:
-      'Orders validate against active pharmacy delivery zones and complete with patient-verified handover OTPs.',
-  },
-];
 
 export function HomePage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -64,7 +31,6 @@ export function HomePage() {
   const { isAuthenticated, user } = useAuth();
   const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
 
-  const healthQuery = useHealthCheck();
   const homeQuery = useQuery({
     queryKey: ['public', 'storefront', 'home'],
     queryFn: storefrontApi.getHomeData,
@@ -180,29 +146,23 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Main Healthcare Banner & Hero Search (Netmeds-inspired clean layout) */}
-      <section className="border-b border-border-subtle bg-gradient-to-br from-[#e9f7f4] via-[#f4fbf9] to-surface-canvas">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-12">
-          <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand" icon={<Building2 className="h-3.5 w-3.5" />}>
-                Online Pharmacy &amp; Healthcare
-              </Badge>
-              {healthQuery.isSuccess && (
-                <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
-                  Catalog Live
-                </Badge>
-              )}
-            </div>
+      {/* Full-Width Horizontal Hero Banner */}
+      <section className="relative overflow-hidden border-b border-border-subtle bg-[#e9f7f4]">
+        <img
+          src="/images/hero-doctor.jpg"
+          alt="Medexa healthcare doctor holding a digital prescription tablet"
+          className="absolute inset-0 h-full w-full object-cover object-[75%_20%] sm:object-right-top"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/15 lg:via-white/80 lg:to-transparent"
+        />
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15]">
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
               Your trusted online pharmacy for genuine medicines &amp; wellness care.
             </h1>
-
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-secondary">
-              Order OTC essentials and prescription medicines from licensed community pharmacies
-              near you with quick delivery zone checks and doorstep tracking.
-            </p>
 
             {/* Primary Search Bar */}
             <search className="mt-6">
@@ -256,7 +216,7 @@ export function HomePage() {
 
             <form
               onSubmit={handlePostalCheck}
-              className="mt-5 flex flex-col gap-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/90 p-3 sm:flex-row sm:items-center"
+              className="mt-5 flex flex-col gap-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/95 p-3 shadow-xs sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary shrink-0">
                 <MapPin className="h-4 w-4 text-brand-700" aria-hidden="true" />
@@ -281,7 +241,7 @@ export function HomePage() {
             </form>
 
             {zoneResult && (
-              <div className="mt-3 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas p-3 text-xs">
+              <div className="mt-3 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/95 p-3 text-xs">
                 {zoneResult.serviceable ? (
                   <div className="space-y-1">
                     <p className="font-semibold text-brand-800">
@@ -306,17 +266,6 @@ export function HomePage() {
                 )}
               </div>
             )}
-          </div>
-
-          {/* Right Side: Doctor Hero Image */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-brand-100 bg-surface-canvas shadow-[var(--medexa-shadow-md)]">
-              <img
-                src="/images/hero-doctor.jpg"
-                alt="Medexa healthcare doctor holding a digital prescription tablet"
-                className="aspect-[4/3] w-full object-cover object-top"
-              />
-            </div>
           </div>
         </div>
       </section>
@@ -553,23 +502,6 @@ export function HomePage() {
               ))}
             </div>
           )}
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST_PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <Card key={pillar.title} className="h-full bg-surface-canvas">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--medexa-radius-md)] bg-brand-100 text-brand-700">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <CardTitle className="mt-3.5">{pillar.title}</CardTitle>
-                  <CardDescription className="mt-1.5 text-xs leading-relaxed">
-                    {pillar.description}
-                  </CardDescription>
-                </Card>
-              );
-            })}
-          </div>
         </div>
       </section>
 

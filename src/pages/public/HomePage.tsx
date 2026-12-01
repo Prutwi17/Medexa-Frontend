@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  FileCheck2,
   FolderTree,
+  Headset,
   MapPin,
   Search,
 } from 'lucide-react';
@@ -146,8 +146,8 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Full-Width Horizontal Hero Banner */}
-      <section className="relative min-h-[380px] overflow-hidden border-b border-border-subtle bg-[#eef8f5] lg:min-h-[430px]">
+      {/* Full-Viewport Horizontal Hero Banner */}
+      <section className="relative flex min-h-[calc(100dvh-4rem)] items-center overflow-hidden border-b border-border-subtle bg-[#eef8f5]">
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
@@ -155,17 +155,23 @@ export function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#eef8f5] via-[#eef8f5]/75 to-transparent lg:w-1/2"
+          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#eef8f5] via-[#eef8f5]/80 to-transparent lg:w-1/2"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
-              Your trusted online pharmacy for genuine medicines &amp; wellness care.
+        <div className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+          <div className="max-w-xl">
+            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem] lg:leading-[1.18]">
+              Your trusted
+              <br />
+              online pharmacy
+              <br />
+              for genuine medicines
+              <br />
+              &amp; wellness care.
             </h1>
 
             {/* Primary Search Bar */}
-            <search className="mt-6">
+            <search className="mt-7">
               <form
                 onSubmit={handleSearch}
                 className="flex flex-col gap-2 rounded-[var(--medexa-radius-lg)] border border-border-strong bg-surface-canvas p-2 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
@@ -197,21 +203,18 @@ export function HomePage() {
               </form>
             </search>
 
-            {/* Quick Actions + Compact Delivery Zone Check */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            {/* 2 Primary Hero Buttons: Explore Medicine & Customer Support */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link to={ROUTES.MEDICINES}>
-                <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Shop All Medicines
+                <Button variant="primary" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Explore Medicine
                 </Button>
               </Link>
-              <Link to={ROUTES.CUSTOMER_PRESCRIPTIONS}>
-                <Button variant="secondary" size="sm" leftIcon={<FileCheck2 className="h-4 w-4" />}>
-                  Upload Prescription
+              <Link to={ROUTES.CONTACT}>
+                <Button variant="outline" size="md" leftIcon={<Headset className="h-4 w-4" />}>
+                  Customer Support
                 </Button>
               </Link>
-              <Button variant="outline" size="sm" onClick={() => setRxGuideOpen(true)}>
-                Dispensing Rules
-              </Button>
             </div>
 
             <form

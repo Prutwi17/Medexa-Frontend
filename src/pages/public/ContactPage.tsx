@@ -28,10 +28,10 @@ export function ContactPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="max-w-2xl">
         <Badge variant="brand">Customer &amp; Partner Support</Badge>
-        <h1 className="mt-3 text-3xl font-bold text-ink-primary">Contact Medexa</h1>
+        <h1 className="mt-3 text-3xl font-bold text-ink-primary">Customer Support</h1>
         <p className="mt-2 text-sm text-ink-secondary">
-          Questions about prescription verification, delivery zones, or pharmacy onboarding? Reach our
-          operations desk directly.
+          Need help with medicine orders, prescription review, refunds, or delivery tracking? Connect
+          with our support desk below.
         </p>
       </div>
 

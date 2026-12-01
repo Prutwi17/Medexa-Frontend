@@ -12,7 +12,6 @@ import {
   Pill,
   Search,
   ShieldCheck,
-  Truck,
 } from 'lucide-react';
 import { MedicineProductCard } from '@/components/storefront/MedicineProductCard';
 import { AlertBanner, Badge, Button, Card, CardDescription, CardTitle, Modal } from '@/components/ui';
@@ -181,13 +180,13 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Main Healthcare Banner & Hero Search */}
-      <section className="border-b border-border-subtle bg-gradient-to-b from-brand-50/90 to-surface-canvas">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
+      {/* Main Healthcare Banner & Hero Search (Netmeds-inspired clean layout) */}
+      <section className="border-b border-border-subtle bg-gradient-to-br from-[#e9f7f4] via-[#f4fbf9] to-surface-canvas">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-12">
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="brand" icon={<Building2 className="h-3.5 w-3.5" />}>
-                Verified Multi-Pharmacy Network
+                Online Pharmacy &amp; Healthcare
               </Badge>
               {healthQuery.isSuccess && (
                 <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
@@ -196,21 +195,20 @@ export function HomePage() {
               )}
             </div>
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
-              Authentic medicines delivered cleanly from licensed pharmacies near you.
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15]">
+              Your trusted online pharmacy for genuine medicines &amp; wellness care.
             </h1>
 
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary">
-              Search approved catalog listings by medicine name, brand, or active molecule. Upload
-              prescriptions for qualified pharmacist review and verify delivery zone coverage before
-              you order.
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-secondary">
+              Order OTC essentials and prescription medicines from licensed community pharmacies
+              near you with quick delivery zone checks and doorstep tracking.
             </p>
 
             {/* Primary Search Bar */}
-            <search className="mt-7">
+            <search className="mt-6">
               <form
                 onSubmit={handleSearch}
-                className="flex flex-col gap-2.5 rounded-[var(--medexa-radius-lg)] border border-border-strong bg-surface-canvas p-2 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 rounded-[var(--medexa-radius-lg)] border border-border-strong bg-surface-canvas p-2 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
               >
                 <label htmlFor="hero-medicine-search" className="visually-hidden">
                   Search medicines by name, brand, or composition
@@ -226,7 +224,7 @@ export function HomePage() {
                     type="search"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search medicine name, composition, or brand..."
+                    placeholder="Search medicines, health products, or brands..."
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
@@ -234,96 +232,91 @@ export function HomePage() {
                   />
                 </div>
                 <Button type="submit" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Search Medicines
+                  Search
                 </Button>
               </form>
             </search>
 
+            {/* Quick Actions + Compact Delivery Zone Check */}
             <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link to={ROUTES.MEDICINES}>
+                <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Shop All Medicines
+                </Button>
+              </Link>
               <Link to={ROUTES.CUSTOMER_PRESCRIPTIONS}>
                 <Button variant="secondary" size="sm" leftIcon={<FileCheck2 className="h-4 w-4" />}>
                   Upload Prescription
                 </Button>
               </Link>
               <Button variant="outline" size="sm" onClick={() => setRxGuideOpen(true)}>
-                Dispensing &amp; Schedule Rules
+                Dispensing Rules
               </Button>
-              <Link to={ROUTES.MEDICINES} className="text-xs font-semibold text-brand-700 hover:underline">
-                Browse Full Catalog →
-              </Link>
             </div>
+
+            <form
+              onSubmit={handlePostalCheck}
+              className="mt-5 flex flex-col gap-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/90 p-3 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary shrink-0">
+                <MapPin className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                <span>Check Delivery:</span>
+              </div>
+              <label htmlFor="home-postal-check" className="visually-hidden">
+                Postal code
+              </label>
+              <input
+                id="home-postal-check"
+                type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                value={postalInput}
+                onChange={(e) => setPostalInput(e.target.value)}
+                placeholder="Enter pincode (e.g. 560038)"
+                className="min-h-9 flex-1 rounded-[var(--medexa-radius-sm)] border border-border-subtle bg-surface-soft px-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+              />
+              <Button type="submit" size="sm" variant="outline" loading={zoneCheckMutation.isPending}>
+                Verify Pincode
+              </Button>
+            </form>
+
+            {zoneResult && (
+              <div className="mt-3 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas p-3 text-xs">
+                {zoneResult.serviceable ? (
+                  <div className="space-y-1">
+                    <p className="font-semibold text-brand-800">
+                      {zoneResult.pharmacyCount}{' '}
+                      {zoneResult.pharmacyCount === 1 ? 'pharmacy delivers' : 'pharmacies deliver'} to{' '}
+                      {zoneResult.postalCode}:
+                    </p>
+                    <ul className="space-y-0.5 text-ink-secondary">
+                      {zoneResult.zones.slice(0, 3).map((z) => (
+                        <li key={`${z.pharmacyId}-${z.postalCode}`}>
+                          • {z.pharmacyName} — Fee ₹{z.deliveryFee.toFixed(2)}, Min ₹
+                          {z.minOrderAmount.toFixed(2)} (~{z.estimatedDeliveryMinutes} min)
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="text-ink-secondary">
+                    No active pharmacy delivery zone currently covers pincode{' '}
+                    <span className="font-semibold">{zoneResult.postalCode}</span>.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Live Postal Delivery Checker & Workflow Card */}
+          {/* Right Side: Doctor Hero Image */}
           <div className="lg:col-span-5">
-            <Card elevated padding="lg" className="border-brand-100 bg-surface-canvas">
-              <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-                    Delivery Serviceability
-                  </p>
-                  <CardTitle className="mt-1">Check Pharmacy Coverage by Postal Code</CardTitle>
-                </div>
-                <MapPin className="h-5 w-5 text-brand-700" aria-hidden="true" />
-              </div>
-
-              <form onSubmit={handlePostalCheck} className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <label htmlFor="home-postal-check" className="visually-hidden">
-                  Postal code
-                </label>
-                <input
-                  id="home-postal-check"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  value={postalInput}
-                  onChange={(e) => setPostalInput(e.target.value)}
-                  placeholder="Enter postal code (e.g. 560038)"
-                  className="min-h-11 flex-1 rounded-[var(--medexa-radius-md)] border border-border-strong px-3.5 text-base text-ink-primary placeholder:text-ink-muted"
-                />
-                <Button type="submit" loading={zoneCheckMutation.isPending}>
-                  Verify Zone
-                </Button>
-              </form>
-
-              {zoneResult && (
-                <div className="mt-4 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft p-3 text-xs">
-                  {zoneResult.serviceable ? (
-                    <div className="space-y-2">
-                      <p className="font-semibold text-brand-800">
-                        {zoneResult.pharmacyCount} verified{' '}
-                        {zoneResult.pharmacyCount === 1 ? 'pharmacy delivers' : 'pharmacies deliver'} to{' '}
-                        {zoneResult.postalCode}:
-                      </p>
-                      <ul className="space-y-1 text-ink-secondary">
-                        {zoneResult.zones.slice(0, 3).map((z) => (
-                          <li key={`${z.pharmacyId}-${z.postalCode}`}>
-                            • {z.pharmacyName} — Fee ₹{z.deliveryFee.toFixed(2)}, Min ₹
-                            {z.minOrderAmount.toFixed(2)} (~{z.estimatedDeliveryMinutes} min)
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    <p className="text-ink-secondary">
-                      No active pharmacy delivery zone currently covers postal code{' '}
-                      <span className="font-semibold">{zoneResult.postalCode}</span>.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-5 space-y-2 border-t border-border-subtle pt-4 text-xs text-ink-secondary">
-                <p className="flex items-center gap-2">
-                  <Truck className="h-4 w-4 text-brand-700 shrink-0" aria-hidden="true" />
-                  <span>Orders split cleanly by dispensing pharmacy with transparent zone fees.</span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-brand-700 shrink-0" aria-hidden="true" />
-                  <span>Schedule H / H1 / X products stay blocked from dispatch until pharmacist approval.</span>
-                </p>
-              </div>
-            </Card>
+            <div className="relative overflow-hidden rounded-2xl border border-brand-100 bg-surface-canvas shadow-[var(--medexa-shadow-md)]">
+              <img
+                src="/images/hero-doctor.jpg"
+                alt="Medexa healthcare doctor holding a digital prescription tablet"
+                className="aspect-[4/3] w-full object-cover object-top"
+              />
+            </div>
           </div>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Menu, Package, PhoneCall, Search, ShieldCheck, ShoppingBag, User, X } from 'lucide-react';
+import { Heart, LogOut, Menu, Package, Search, ShoppingBag, User, X } from 'lucide-react';
 import { BrandLogo, Button } from '@/components/ui';
 import { PUBLIC_NAV_ITEMS } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
@@ -33,24 +33,8 @@ export function PublicLayout() {
         Skip to main content
       </a>
 
-      {/* Clinical Assurance Strip */}
-      <div className="border-b border-border-subtle bg-brand-50 text-xs text-ink-secondary">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-2 font-medium text-brand-900">
-            <ShieldCheck className="h-4 w-4 text-brand-700 shrink-0" aria-hidden="true" />
-            <span>100% Licensed Pharmacies • Pharmacist-Verified Prescriptions</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <PhoneCall className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-              <span>Support: support@medexa.in</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* Primary Header */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-canvas/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-canvas/95 shadow-[var(--medexa-shadow-xs)] backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link to={ROUTES.HOME} aria-label="Medexa Home" className="shrink-0">
             <BrandLogo />
@@ -232,11 +216,8 @@ export function PublicLayout() {
           <div>
             <BrandLogo />
             <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
-              Multi-vendor medicine home delivery platform connecting patients with license-verified
+              Multi-vendor medicine home delivery platform connecting patients with licensed
               community pharmacies and tracked doorstep fulfillment.
-            </p>
-            <p className="mt-3 text-xs font-medium text-ink-primary">
-              Customer Support: support@medexa.in
             </p>
           </div>
 

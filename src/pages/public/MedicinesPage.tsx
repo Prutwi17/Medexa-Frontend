@@ -232,7 +232,10 @@ export function MedicinesPage() {
 
       {/* Category Quick Strip */}
       {categories.length > 0 && (
-        <div id="categories" className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div
+          id="categories"
+          className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        >
           <button
             type="button"
             onClick={() => {
@@ -312,9 +315,9 @@ export function MedicinesPage() {
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         <aside
           aria-label="Catalog Filters"
-          className={`w-full lg:w-64 shrink-0 space-y-4 ${mobileFiltersOpen ? 'block' : 'hidden lg:block'}`}
+          className={`w-full lg:w-72 shrink-0 lg:sticky lg:top-20 ${mobileFiltersOpen ? 'block' : 'hidden lg:block'}`}
         >
-          <Card className="space-y-4">
+          <Card className="p-5 space-y-5">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2 font-semibold text-sm text-ink-primary">
                 <SlidersHorizontal className="h-4 w-4 text-brand-700" aria-hidden="true" />
@@ -429,8 +432,8 @@ export function MedicinesPage() {
           </div>
 
           {medicinesQuery.isLoading ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, idx) => (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, idx) => (
                 <MedicineCardSkeleton key={idx} />
               ))}
             </div>
@@ -462,7 +465,7 @@ export function MedicinesPage() {
             </Card>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((medicine) => (
                   <MedicineProductCard
                     key={medicine.id}

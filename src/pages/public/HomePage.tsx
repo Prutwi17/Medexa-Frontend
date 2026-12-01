@@ -151,10 +151,10 @@ export function HomePage() {
     <div>
       {/* Full-Viewport Horizontal Hero Banner */}
       <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8]">
-        {/* Background Layer (z-0): Decorative Mint Circle, Medical Crosses (+), and Bottom Wave */}
+        {/* Background Layer (z-0): Decorative Mint Circle and Bottom Wave */}
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute right-[7%] top-1/2 z-0 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-[#b9e6d6]/75 lg:h-[490px] lg:w-[490px]"
+          className="hidden sm:block pointer-events-none absolute right-[7%] top-1/2 z-0 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-[#c5ebd9]/75 lg:h-[490px] lg:w-[490px]"
         />
         <svg
           aria-hidden="true"
@@ -165,22 +165,24 @@ export function HomePage() {
           <path
             d="M0,64 C280,10 520,120 860,72 C1140,32 1320,88 1440,54 L1440,160 L0,160 Z"
             fill="#ccece0"
-            fillOpacity="0.88"
+            fillOpacity="0.85"
           />
         </svg>
-        <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 z-0 text-[#5db89b]/70">
-          <span className="absolute right-[38%] top-[16%] text-3xl font-bold select-none">+</span>
-          <span className="absolute right-[6%] top-[22%] text-2xl font-bold select-none">+</span>
-          <span className="absolute right-[42%] bottom-[22%] text-2xl font-bold select-none">+</span>
-          <span className="absolute right-[5%] bottom-[34%] text-xl font-bold select-none">+</span>
-        </div>
 
-        {/* Middle Layer (z-10): Doctor image on top of background waves/crosses, crisp & opaque */}
+        {/* Doctor image (z-10) blended into mint background */}
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="hidden sm:block pointer-events-none absolute inset-0 z-10 h-full w-full object-cover object-right-top opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,transparent_28%,black_52%,black_100%)]"
+          className="hidden sm:block pointer-events-none absolute inset-0 z-10 h-full w-full object-cover object-right-top mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,transparent_28%,black_52%,black_100%)]"
         />
+
+        {/* Crisp + Medical Crosses (z-15) framed in open space around the doctor */}
+        <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 z-15 text-[#4ca98a]/65">
+          <span className="absolute right-[37%] top-[16%] text-3xl font-bold select-none">+</span>
+          <span className="absolute right-[40%] top-[44%] text-2xl font-bold select-none">+</span>
+          <span className="absolute right-[4%] top-[20%] text-2xl font-bold select-none">+</span>
+          <span className="absolute right-[4%] bottom-[35%] text-xl font-bold select-none">+</span>
+        </div>
 
         {/* Foreground Content Layer (z-20) */}
         <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-14 pb-12 sm:px-6 lg:pt-20 lg:pb-14">

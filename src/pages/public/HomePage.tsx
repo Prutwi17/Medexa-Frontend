@@ -150,56 +150,53 @@ export function HomePage() {
   return (
     <div>
       {/* Full-Viewport Horizontal Hero Banner */}
-      <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#e1f3ec]">
-        {/* Decorative Mint Circle, Medical Crosses (+), and Bottom Wave */}
+      <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8]">
+        {/* Background Layer (z-0): Decorative Mint Circle, Medical Crosses (+), and Bottom Wave */}
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute right-[8%] top-1/2 -translate-y-1/2 h-[380px] w-[380px] rounded-full bg-[#cfece2]/55 blur-[1px] lg:h-[460px] lg:w-[460px]"
+          className="hidden sm:block pointer-events-none absolute right-[7%] top-1/2 z-0 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-[#b9e6d6]/75 lg:h-[490px] lg:w-[490px]"
         />
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 160"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-28 w-full sm:h-36"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 z-0 h-32 w-full sm:h-40"
         >
           <path
             d="M0,64 C280,10 520,120 860,72 C1140,32 1320,88 1440,54 L1440,160 L0,160 Z"
-            fill="#d9f0e7"
-            fillOpacity="0.65"
+            fill="#ccece0"
+            fillOpacity="0.88"
           />
         </svg>
-        <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 text-[#8ec9b6]/55">
+        <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 z-0 text-[#5db89b]/70">
           <span className="absolute right-[38%] top-[16%] text-3xl font-bold select-none">+</span>
           <span className="absolute right-[6%] top-[22%] text-2xl font-bold select-none">+</span>
           <span className="absolute right-[42%] bottom-[22%] text-2xl font-bold select-none">+</span>
           <span className="absolute right-[5%] bottom-[34%] text-xl font-bold select-none">+</span>
         </div>
 
-        {/* Doctor image on right side seamlessly blended */}
+        {/* Middle Layer (z-10): Doctor image on top of background waves/crosses, crisp & opaque */}
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="hidden sm:block pointer-events-none absolute inset-0 h-full w-full object-cover object-right-top mix-blend-multiply"
-        />
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#f3faf7] via-[#f0f9f5]/85 to-transparent lg:w-[52%]"
+          className="hidden sm:block pointer-events-none absolute inset-0 z-10 h-full w-full object-cover object-right-top opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,transparent_28%,black_52%,black_100%)]"
         />
 
-        <div className="relative mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-12">
+        {/* Foreground Content Layer (z-20) */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-14 pb-12 sm:px-6 lg:pt-20 lg:pb-14">
           <div className="max-w-xl">
-            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.35rem] lg:leading-[1.18]">
+            <h1 className="text-4xl font-bold tracking-tight text-ink-primary sm:text-5xl lg:text-[2.75rem] lg:leading-[1.15]">
               Your trusted
-              <span className="mt-1 block text-4xl font-extrabold text-[#046c4e] sm:text-5xl lg:text-[3.1rem] lg:leading-[1.1]">
+              <span className="mt-1.5 block text-5xl font-extrabold text-[#046c4e] sm:text-6xl lg:text-[3.65rem] lg:leading-[1.08]">
                 online pharmacy
               </span>
-              <span className="mt-1 block text-2xl font-bold text-ink-primary sm:text-3xl lg:text-[1.85rem]">
+              <span className="mt-2 block text-2xl font-bold text-ink-primary sm:text-3xl lg:text-[2.05rem] lg:leading-[1.2]">
                 for genuine medicines &amp; wellness care.
               </span>
             </h1>
 
             {/* Pill Search Bar */}
-            <search className="mt-7">
+            <search className="mt-8">
               <form
                 onSubmit={handleSearch}
                 className="flex flex-col gap-2 rounded-full border border-border-subtle bg-white p-1.5 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center"

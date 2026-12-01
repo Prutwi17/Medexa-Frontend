@@ -27,10 +27,10 @@ import type { NavItem } from '@/types/common';
 import type { UserRole } from '@/types/auth';
 
 export const PUBLIC_NAV_ITEMS = [
-  { label: 'Medicines', to: ROUTES.MEDICINES },
-  { label: 'Verified Pharmacies', to: ROUTES.PHARMACIES },
+  { label: 'Home', to: ROUTES.HOME },
+  { label: 'All Medicines', to: ROUTES.MEDICINES },
+  { label: 'Pharmacies', to: ROUTES.PHARMACIES },
   { label: 'About', to: ROUTES.ABOUT },
-  { label: 'Help & FAQ', to: ROUTES.HELP },
 ] as const;
 
 export const PORTAL_NAV_BY_ROLE: Record<UserRole, NavItem[]> = {

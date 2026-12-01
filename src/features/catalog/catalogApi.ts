@@ -2,10 +2,12 @@ import { apiClient, unwrapApiResponse } from '@/lib/apiClient';
 import type { ApiResponse, PageMeta } from '@/types/api';
 import type {
   Category,
+  CsvImportResult,
   DeliveryZone,
   MedicineApprovalStatus,
   MedicineBatch,
   MedicineImage,
+  PharmacyInventoryRecord,
   PharmacyLicense,
   PharmacyMedicine,
   PharmacyProfile,
@@ -35,6 +37,7 @@ async function unwrapPaged<T>(promise: Promise<{ data: ApiResponse<T[]> }>): Pro
 export interface MedicineSearchParams {
   q?: string;
   categoryId?: number;
+  brand?: string;
   pharmacyId?: number;
   minPrice?: number;
   maxPrice?: number;
@@ -49,6 +52,9 @@ export const catalogApi = {
   // Public
   listPublicCategories: () =>
     unwrapApiResponse(apiClient.get<ApiResponse<Category[]>>('/public/categories')),
+
+  listPublicBrands: () =>
+    unwrapApiResponse(apiClient.get<ApiResponse<string[]>>('/public/medicines/brands')),
 
   searchPublicMedicines: (params: MedicineSearchParams) =>
     unwrapPaged(apiClient.get<ApiResponse<PublicMedicine[]>>('/public/medicines', { params })),
@@ -128,10 +134,39 @@ export const catalogApi = {
     size?: number;
   }) => unwrapPaged(apiClient.get<ApiResponse<PharmacyMedicine[]>>('/pharmacy/medicines', { params })),
 
+  searchCentralCatalogForPharmacy: (params: { q?: string; categoryId?: number; page?: number; size?: number }) =>
+    unwrapPaged(apiClient.get<ApiResponse<PharmacyMedicine[]>>('/pharmacy/medicines/catalog', { params })),
+
+  listPharmacyInventory: (params?: { q?: string; page?: number; size?: number }) =>
+    unwrapPaged(apiClient.get<ApiResponse<PharmacyInventoryRecord[]>>('/pharmacy/inventory', { params })),
+
+  upsertPharmacyInventory: (payload: {
+    medicineId: number;
+    sellingPrice: number;
+    mrpPrice: number;
+    minimumStock?: number;
+    active?: boolean;
+    batchNumber?: string;
+    manufacturingDate?: string;
+    expiryDate?: string;
+    initialQuantity?: number;
+    purchasePrice?: number;
+  }) => unwrapApiResponse(apiClient.post<ApiResponse<PharmacyInventoryRecord>>('/pharmacy/inventory', payload)),
+
+  updatePharmacyInventory: (
+    inventoryId: number,
+    payload: { sellingPrice: number; mrpPrice: number; minimumStock: number; active: boolean }
+  ) =>
+    unwrapApiResponse(
+      apiClient.put<ApiResponse<PharmacyInventoryRecord>>(`/pharmacy/inventory/${inventoryId}`, payload)
+    ),
+
   createMedicine: (payload: {
     categoryId: number;
     name: string;
+    genericName?: string;
     brand: string;
+    strength?: string;
     manufacturer: string;
     composition: string;
     dosageForm: string;
@@ -148,7 +183,9 @@ export const catalogApi = {
     payload: {
       categoryId: number;
       name: string;
+      genericName?: string;
       brand: string;
+      strength?: string;
       manufacturer: string;
       composition: string;
       dosageForm: string;
@@ -226,6 +263,64 @@ export const catalogApi = {
 
   listAdminMedicines: (params: { status?: MedicineApprovalStatus; q?: string; page?: number; size?: number }) =>
     unwrapPaged(apiClient.get<ApiResponse<PharmacyMedicine[]>>('/admin/medicines', { params })),
+
+  createAdminCentralMedicine: (payload: {
+    categoryId: number;
+    name: string;
+    genericName?: string;
+    brand: string;
+    strength?: string;
+    manufacturer: string;
+    composition: string;
+    dosageForm: string;
+    packSize: string;
+    description?: string;
+    mrpPrice: number;
+    sellingPrice: number;
+    prescriptionRequired: boolean;
+    active?: boolean;
+  }) => unwrapApiResponse(apiClient.post<ApiResponse<PharmacyMedicine>>('/admin/medicines', payload)),
+
+  updateAdminCentralMedicine: (
+    medicineId: number,
+    payload: {
+      categoryId: number;
+      name: string;
+      genericName?: string;
+      brand: string;
+      strength?: string;
+      manufacturer: string;
+      composition: string;
+      dosageForm: string;
+      packSize: string;
+      description?: string;
+      mrpPrice: number;
+      sellingPrice: number;
+      prescriptionRequired: boolean;
+      active?: boolean;
+    }
+  ) => unwrapApiResponse(apiClient.put<ApiResponse<PharmacyMedicine>>(`/admin/medicines/${medicineId}`, payload)),
+
+  uploadAdminMedicineImage: (medicineId: number, file: File, primary = true, altText?: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return unwrapApiResponse(
+      apiClient.post<ApiResponse<MedicineImage>>(`/admin/medicines/${medicineId}/images`, formData, {
+        params: { primary, altText },
+      })
+    );
+  },
+
+  importAdminMedicinesCsv: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return unwrapApiResponse(
+      apiClient.post<ApiResponse<CsvImportResult>>('/admin/medicines/import', formData)
+    );
+  },
+
+  listAdminInventory: (params?: { pharmacyId?: number; q?: string; page?: number; size?: number }) =>
+    unwrapPaged(apiClient.get<ApiResponse<PharmacyInventoryRecord[]>>('/admin/medicines/inventory', { params })),
 
   reviewMedicine: (medicineId: number, payload: { approved: boolean; rejectionReason?: string }) =>
     unwrapApiResponse(

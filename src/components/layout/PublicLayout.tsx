@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, PhoneCall, ShieldCheck, ShoppingBag, User, X } from 'lucide-react';
+import { Heart, LogOut, Menu, Package, PhoneCall, Search, ShieldCheck, ShoppingBag, User, X } from 'lucide-react';
 import { BrandLogo, Button } from '@/components/ui';
 import { PUBLIC_NAV_ITEMS } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
@@ -10,8 +10,16 @@ import { getDashboardRouteForRole } from '@/types/auth';
 
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState('');
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const handleHeaderSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const q = headerSearch.trim();
+    setMobileMenuOpen(false);
+    navigate(q ? `${ROUTES.MEDICINES}?q=${encodeURIComponent(q)}` : ROUTES.MEDICINES);
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -67,7 +75,39 @@ export function PublicLayout() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <form onSubmit={handleHeaderSearch} className="hidden lg:flex flex-1 max-w-xs items-center">
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute inset-inline-start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={headerSearch}
+                onChange={(e) => setHeaderSearch(e.target.value)}
+                placeholder="Search medicines..."
+                aria-label="Search medicines"
+                className="h-9 w-full rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft ps-8 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+              />
+            </div>
+          </form>
+
+          <div className="hidden md:flex items-center gap-2">
+            {isAuthenticated && user?.role === 'CUSTOMER' && (
+              <>
+                <Link
+                  to={ROUTES.CUSTOMER_ORDERS}
+                  className="inline-flex items-center gap-1.5 rounded-[var(--medexa-radius-md)] px-2.5 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
+                >
+                  <Package className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                  <span>My Orders</span>
+                </Link>
+                <Link
+                  to={ROUTES.CUSTOMER_WISHLIST}
+                  aria-label="Wishlist"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
+                >
+                  <Heart className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                </Link>
+              </>
+            )}
             <Link
               to={ROUTES.CUSTOMER_CART}
               className="inline-flex items-center gap-1.5 rounded-[var(--medexa-radius-md)] border border-border-subtle px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-soft"

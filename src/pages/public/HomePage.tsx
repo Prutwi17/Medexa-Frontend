@@ -151,7 +151,7 @@ export function HomePage() {
         <img
           src="/images/hero-doctor.jpg"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="hidden sm:block absolute inset-0 h-full w-full object-cover object-right"
+          className="hidden sm:block absolute inset-0 h-full w-full object-cover object-right-top"
         />
         <div
           aria-hidden="true"

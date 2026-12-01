@@ -28,8 +28,9 @@ import type { UserRole } from '@/types/auth';
 
 export const PUBLIC_NAV_ITEMS = [
   { label: 'Home', to: ROUTES.HOME },
-  { label: 'All Medicines', to: ROUTES.MEDICINES },
+  { label: 'Medicine', to: ROUTES.MEDICINES },
   { label: 'Pharmacies', to: ROUTES.PHARMACIES },
+  { label: 'Customer Support', to: ROUTES.CONTACT },
   { label: 'About', to: ROUTES.ABOUT },
 ] as const;
 

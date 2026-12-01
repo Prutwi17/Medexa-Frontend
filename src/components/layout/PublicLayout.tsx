@@ -1,6 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Menu, Package, Search, ShoppingBag, User, X } from 'lucide-react';
+import {
+  Headset,
+  Heart,
+  Home,
+  Info,
+  LogOut,
+  Menu,
+  Package,
+  Pill,
+  Search,
+  ShoppingBag,
+  Store,
+  User,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { BrandLogo, Button } from '@/components/ui';
 import { PUBLIC_NAV_ITEMS } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
@@ -34,51 +49,64 @@ export function PublicLayout() {
       </a>
 
       {/* Primary Header */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-canvas/95 shadow-[var(--medexa-shadow-xs)] backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-border-subtle/80 bg-white/95 shadow-[var(--medexa-shadow-xs)] backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <Link to={ROUTES.HOME} aria-label="Medexa Home" className="shrink-0">
             <BrandLogo />
           </Link>
 
           <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
-            {PUBLIC_NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'rounded-[var(--medexa-radius-sm)] px-3 py-2 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-brand-100 text-brand-900 underline decoration-2 underline-offset-4'
-                      : 'text-ink-secondary hover:bg-surface-soft hover:text-ink-primary'
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {PUBLIC_NAV_ITEMS.map((item) => {
+              const Icon =
+                item.to === ROUTES.HOME
+                  ? Home
+                  : item.to === ROUTES.MEDICINES
+                    ? Pill
+                    : item.to === ROUTES.PHARMACIES
+                      ? Store
+                      : item.to === ROUTES.CONTACT
+                        ? Headset
+                        : Info;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    cn(
+                      'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap',
+                      isActive
+                        ? 'bg-[#e6f5ef] text-[#046c4e] font-semibold'
+                        : 'text-ink-secondary hover:bg-surface-soft hover:text-ink-primary'
+                    )
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
 
-          <form onSubmit={handleHeaderSearch} className="hidden lg:flex flex-1 max-w-xs items-center">
+          <form onSubmit={handleHeaderSearch} className="hidden lg:flex flex-1 max-w-[220px] items-center">
             <div className="relative w-full">
-              <Search className="pointer-events-none absolute inset-inline-start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
               <input
                 type="search"
                 value={headerSearch}
                 onChange={(e) => setHeaderSearch(e.target.value)}
                 placeholder="Search medicines..."
                 aria-label="Search medicines"
-                className="h-9 w-full rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft ps-8 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+                className="h-9 w-full rounded-full border border-border-subtle bg-surface-soft ps-9 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
               />
             </div>
           </form>
 
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             {isAuthenticated && user?.role === 'CUSTOMER' && (
               <>
                 <Link
                   to={ROUTES.CUSTOMER_ORDERS}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--medexa-radius-md)] px-2.5 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
                 >
                   <Package className="h-4 w-4 text-brand-700" aria-hidden="true" />
                   <span>My Orders</span>
@@ -86,7 +114,7 @@ export function PublicLayout() {
                 <Link
                   to={ROUTES.CUSTOMER_WISHLIST}
                   aria-label="Wishlist"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
                 >
                   <Heart className="h-4 w-4 text-brand-700" aria-hidden="true" />
                 </Link>
@@ -94,7 +122,7 @@ export function PublicLayout() {
             )}
             <Link
               to={ROUTES.CUSTOMER_CART}
-              className="inline-flex items-center gap-1.5 rounded-[var(--medexa-radius-md)] border border-border-subtle px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-soft"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3.5 py-1.5 text-sm font-medium text-ink-primary hover:bg-surface-soft"
             >
               <ShoppingBag className="h-4 w-4 text-brand-700" aria-hidden="true" />
               <span>Cart</span>
@@ -103,13 +131,14 @@ export function PublicLayout() {
             {isAuthenticated && user ? (
               <>
                 <Link to={getDashboardRouteForRole(user.role)}>
-                  <Button variant="secondary" size="sm" leftIcon={<User className="h-4 w-4" />}>
+                  <Button variant="secondary" size="sm" className="rounded-full" leftIcon={<User className="h-4 w-4" />}>
                     {user.fullName.split(' ')[0]}
                   </Button>
                 </Link>
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-full"
                   onClick={handleLogout}
                   leftIcon={<LogOut className="h-4 w-4" />}
                 >
@@ -119,12 +148,12 @@ export function PublicLayout() {
             ) : (
               <>
                 <Link to={ROUTES.LOGIN}>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="rounded-full">
                     Sign In
                   </Button>
                 </Link>
                 <Link to={ROUTES.REGISTER}>
-                  <Button variant="primary" size="sm">
+                  <Button variant="primary" size="sm" className="rounded-full" leftIcon={<UserPlus className="h-4 w-4" />}>
                     Create Account
                   </Button>
                 </Link>

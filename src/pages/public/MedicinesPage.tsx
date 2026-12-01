@@ -201,7 +201,7 @@ export function MedicinesPage() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <Badge variant="brand">Verified Pharmacy Catalog</Badge>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-ink-primary">All Medicines</h1>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-ink-primary">Medicine</h1>
           <p className="mt-1 text-sm text-ink-secondary">
             Browse approved OTC and prescription medicines stocked by licensed partner pharmacies.
           </p>

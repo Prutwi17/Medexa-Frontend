@@ -3,54 +3,24 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Building2,
-  CheckCircle2,
-  FileCheck2,
   FolderTree,
-  Lock,
+  Headset,
   MapPin,
   Pill,
   Search,
   ShieldCheck,
+  Truck,
 } from 'lucide-react';
 import { MedicineProductCard } from '@/components/storefront/MedicineProductCard';
-import { AlertBanner, Badge, Button, Card, CardDescription, CardTitle, Modal } from '@/components/ui';
+import { AlertBanner, Badge, Button, Card, Modal } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import { resolveMediaUrl } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
-import { useHealthCheck } from '@/features/system/useHealthCheck';
 import { normalizeApiError } from '@/lib/errorHandler';
 import type { PublicMedicine } from '@/types/catalog';
 import type { DeliveryZoneCheck } from '@/types/storefront';
-
-const TRUST_PILLARS = [
-  {
-    icon: ShieldCheck,
-    title: 'Verified Partner Pharmacies',
-    description:
-      'Partner pharmacies undergo drug license verification and registered pharmacist review before listing any medicine.',
-  },
-  {
-    icon: FileCheck2,
-    title: 'Strict Rx Gatekeeping',
-    description:
-      'Schedule H, H1, and X medicines require pharmacist prescription approval before entering dispatch. Zero automatic substitution.',
-  },
-  {
-    icon: Pill,
-    title: 'FEFO Batch & Expiry Control',
-    description:
-      'Real-time batch reservations track manufacturing dates, shelf life, and exact stock availability across every pharmacy.',
-  },
-  {
-    icon: Lock,
-    title: 'Delivery Zone & OTP Verification',
-    description:
-      'Orders validate against active pharmacy delivery zones and complete with patient-verified handover OTPs.',
-  },
-];
 
 export function HomePage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -64,7 +34,6 @@ export function HomePage() {
   const { isAuthenticated, user } = useAuth();
   const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
 
-  const healthQuery = useHealthCheck();
   const homeQuery = useQuery({
     queryKey: ['public', 'storefront', 'home'],
     queryFn: storefrontApi.getHomeData,
@@ -180,42 +149,64 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Main Healthcare Banner & Hero Search (Netmeds-inspired clean layout) */}
-      <section className="border-b border-border-subtle bg-gradient-to-br from-[#e9f7f4] via-[#f4fbf9] to-surface-canvas">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-12">
-          <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand" icon={<Building2 className="h-3.5 w-3.5" />}>
-                Online Pharmacy &amp; Healthcare
-              </Badge>
-              {healthQuery.isSuccess && (
-                <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
-                  Catalog Live
-                </Badge>
-              )}
-            </div>
+      {/* Full-Viewport Horizontal Hero Banner */}
+      <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8]">
+        {/* Background Layer (z-0): Decorative Mint Circle, Medical Crosses (+), and Bottom Wave */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute right-[7%] top-1/2 z-0 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-[#b9e6d6]/75 lg:h-[490px] lg:w-[490px]"
+        />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 160"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 z-0 h-32 w-full sm:h-40"
+        >
+          <path
+            d="M0,64 C280,10 520,120 860,72 C1140,32 1320,88 1440,54 L1440,160 L0,160 Z"
+            fill="#ccece0"
+            fillOpacity="0.88"
+          />
+        </svg>
+        <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 z-0 text-[#5db89b]/70">
+          <span className="absolute right-[38%] top-[16%] text-3xl font-bold select-none">+</span>
+          <span className="absolute right-[6%] top-[22%] text-2xl font-bold select-none">+</span>
+          <span className="absolute right-[42%] bottom-[22%] text-2xl font-bold select-none">+</span>
+          <span className="absolute right-[5%] bottom-[34%] text-xl font-bold select-none">+</span>
+        </div>
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15]">
-              Your trusted online pharmacy for genuine medicines &amp; wellness care.
+        {/* Middle Layer (z-10): Doctor image on top of background waves/crosses, crisp & opaque */}
+        <img
+          src="/images/hero-doctor.jpg"
+          alt="Medexa healthcare doctor holding a digital prescription tablet"
+          className="hidden sm:block pointer-events-none absolute inset-0 z-10 h-full w-full object-cover object-right-top opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,transparent_28%,black_52%,black_100%)]"
+        />
+
+        {/* Foreground Content Layer (z-20) */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-14 pb-12 sm:px-6 lg:pt-20 lg:pb-14">
+          <div className="max-w-xl">
+            <h1 className="text-4xl font-bold tracking-tight text-ink-primary sm:text-5xl lg:text-[2.75rem] lg:leading-[1.15]">
+              Your trusted
+              <span className="mt-1.5 block text-5xl font-extrabold text-[#046c4e] sm:text-6xl lg:text-[3.65rem] lg:leading-[1.08]">
+                online pharmacy
+              </span>
+              <span className="mt-2 block text-2xl font-bold text-ink-primary sm:text-3xl lg:text-[2.05rem] lg:leading-[1.2]">
+                for genuine medicines &amp; wellness care.
+              </span>
             </h1>
 
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-secondary">
-              Order OTC essentials and prescription medicines from licensed community pharmacies
-              near you with quick delivery zone checks and doorstep tracking.
-            </p>
-
-            {/* Primary Search Bar */}
-            <search className="mt-6">
+            {/* Pill Search Bar */}
+            <search className="mt-8">
               <form
                 onSubmit={handleSearch}
-                className="flex flex-col gap-2 rounded-[var(--medexa-radius-lg)] border border-border-strong bg-surface-canvas p-2 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 rounded-full border border-border-subtle bg-white p-1.5 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center"
               >
                 <label htmlFor="hero-medicine-search" className="visually-hidden">
                   Search medicines by name, brand, or composition
                 </label>
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute inset-inline-start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -228,38 +219,52 @@ export function HomePage() {
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full min-h-11 rounded-[var(--medexa-radius-md)] bg-transparent ps-10 pe-3 text-base text-ink-primary placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                    className="w-full min-h-11 rounded-full bg-transparent ps-11 pe-4 text-sm sm:text-base text-ink-primary placeholder:text-ink-muted focus:outline-none"
                   />
                 </div>
-                <Button type="submit" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                <Button
+                  type="submit"
+                  size="md"
+                  className="rounded-full px-6"
+                  rightIcon={<ArrowRight className="h-4 w-4" />}
+                >
                   Search
                 </Button>
               </form>
             </search>
 
-            {/* Quick Actions + Compact Delivery Zone Check */}
+            {/* 2 Pill Hero Buttons: Explore Medicine & Customer Support */}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link to={ROUTES.MEDICINES}>
-                <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Shop All Medicines
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="rounded-full px-5 shadow-sm"
+                  leftIcon={<Pill className="h-4 w-4" />}
+                  rightIcon={<ArrowRight className="h-4 w-4" />}
+                >
+                  Explore Medicine
                 </Button>
               </Link>
-              <Link to={ROUTES.CUSTOMER_PRESCRIPTIONS}>
-                <Button variant="secondary" size="sm" leftIcon={<FileCheck2 className="h-4 w-4" />}>
-                  Upload Prescription
+              <Link to={ROUTES.CONTACT}>
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="rounded-full bg-white px-5 shadow-xs"
+                  leftIcon={<Headset className="h-4 w-4" />}
+                >
+                  Customer Support
                 </Button>
               </Link>
-              <Button variant="outline" size="sm" onClick={() => setRxGuideOpen(true)}>
-                Dispensing Rules
-              </Button>
             </div>
 
+            {/* Pincode Delivery Check Card */}
             <form
               onSubmit={handlePostalCheck}
-              className="mt-5 flex flex-col gap-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas/90 p-3 sm:flex-row sm:items-center"
+              className="mt-5 flex flex-col gap-2 rounded-2xl border border-border-subtle bg-white/95 p-3 shadow-[var(--medexa-shadow-sm)] sm:flex-row sm:items-center"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary shrink-0">
-                <MapPin className="h-4 w-4 text-brand-700" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary shrink-0 px-1">
+                <MapPin className="h-4 w-4 text-[#046c4e]" aria-hidden="true" />
                 <span>Check Delivery:</span>
               </div>
               <label htmlFor="home-postal-check" className="visually-hidden">
@@ -273,15 +278,15 @@ export function HomePage() {
                 value={postalInput}
                 onChange={(e) => setPostalInput(e.target.value)}
                 placeholder="Enter pincode (e.g. 560038)"
-                className="min-h-9 flex-1 rounded-[var(--medexa-radius-sm)] border border-border-subtle bg-surface-soft px-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+                className="min-h-9 flex-1 rounded-xl border border-border-subtle bg-surface-soft px-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
               />
-              <Button type="submit" size="sm" variant="outline" loading={zoneCheckMutation.isPending}>
+              <Button type="submit" size="sm" variant="outline" className="rounded-xl" loading={zoneCheckMutation.isPending}>
                 Verify Pincode
               </Button>
             </form>
 
             {zoneResult && (
-              <div className="mt-3 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-canvas p-3 text-xs">
+              <div className="mt-3 rounded-xl border border-border-subtle bg-white/95 p-3 text-xs shadow-xs">
                 {zoneResult.serviceable ? (
                   <div className="space-y-1">
                     <p className="font-semibold text-brand-800">
@@ -306,16 +311,39 @@ export function HomePage() {
                 )}
               </div>
             )}
-          </div>
 
-          {/* Right Side: Doctor Hero Image */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-brand-100 bg-surface-canvas shadow-[var(--medexa-shadow-md)]">
-              <img
-                src="/images/hero-doctor.jpg"
-                alt="Medexa healthcare doctor holding a digital prescription tablet"
-                className="aspect-[4/3] w-full object-cover object-top"
-              />
+            {/* Compact Bottom-Left Trust Highlights */}
+            <div className="mt-7 flex flex-wrap items-center gap-5 sm:gap-7">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-6 w-6 fill-[#046c4e] text-white shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+                  Genuine
+                  <br />
+                  Medicines
+                </span>
+              </div>
+
+              <div aria-hidden="true" className="hidden sm:block h-7 w-px bg-[#046c4e]/20" />
+
+              <div className="flex items-center gap-2.5">
+                <Truck className="h-6 w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+                  Fast &amp; Reliable
+                  <br />
+                  Delivery
+                </span>
+              </div>
+
+              <div aria-hidden="true" className="hidden sm:block h-7 w-px bg-[#046c4e]/20" />
+
+              <div className="flex items-center gap-2.5">
+                <Headset className="h-6 w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+                  24/7 Customer
+                  <br />
+                  Support
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -553,23 +581,6 @@ export function HomePage() {
               ))}
             </div>
           )}
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST_PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <Card key={pillar.title} className="h-full bg-surface-canvas">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--medexa-radius-md)] bg-brand-100 text-brand-700">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <CardTitle className="mt-3.5">{pillar.title}</CardTitle>
-                  <CardDescription className="mt-1.5 text-xs leading-relaxed">
-                    {pillar.description}
-                  </CardDescription>
-                </Card>
-              );
-            })}
-          </div>
         </div>
       </section>
 

@@ -8,8 +8,10 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import { ROUTES } from '@/config/routes';
 import { authApi } from '@/features/auth/authApi';
+import { useAuth } from '@/features/auth/AuthContext';
 import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton';
 import { normalizeApiError } from '@/lib/errorHandler';
+import { getDashboardRouteForRole } from '@/types/auth';
 
 const customerRegisterSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name (at least 2 characters).').max(150),
@@ -36,6 +38,7 @@ type CustomerRegisterValues = z.infer<typeof customerRegisterSchema>;
 export function CustomerRegisterPage() {
   const navigate = useNavigate();
   const { notify } = useNotifications();
+  const { setSession } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -51,12 +54,26 @@ export function CustomerRegisterPage() {
   const onSubmit = async (values: CustomerRegisterValues) => {
     setServerError(null);
     try {
-      await authApi.registerCustomer({
+      const registration = await authApi.registerCustomer({
         fullName: values.fullName,
         email: values.email,
         phoneNumber: values.phoneNumber || undefined,
         password: values.password,
       });
+      if (!registration.emailVerificationRequired) {
+        const session = await authApi.login({
+          email: values.email,
+          password: values.password,
+        });
+        setSession(session);
+        notify({
+          variant: 'success',
+          title: 'Welcome to Medexa',
+          message: 'Your customer account has been created and signed in.',
+        });
+        navigate(getDashboardRouteForRole(session.user.role), { replace: true });
+        return;
+      }
       notify({
         variant: 'success',
         title: 'Account created',

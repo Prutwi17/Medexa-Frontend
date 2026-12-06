@@ -60,9 +60,9 @@ export function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink-primary">Marketplace Order Monitoring</h1>
+        <h1 className="text-2xl font-bold text-ink-primary">Orders</h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          Monitor parent checkout sessions, split child pharmacy orders, commission payouts, and refund statuses.
+          Monitor pharmacy orders, commission payouts, and refund statuses.
         </p>
       </div>
 
@@ -92,6 +92,8 @@ export function AdminOrdersPage() {
             { value: 'PHARMACY_REJECTED', label: 'Pharmacy Rejected' },
             { value: 'PREPARING', label: 'Preparing' },
             { value: 'READY_FOR_PICKUP', label: 'Ready for Pickup' },
+            { value: 'OUT_FOR_DELIVERY', label: 'Out for Delivery' },
+            { value: 'DELIVERED', label: 'Delivered' },
             { value: 'CANCELLED', label: 'Cancelled' },
             { value: 'FAILED', label: 'Failed' },
           ]}

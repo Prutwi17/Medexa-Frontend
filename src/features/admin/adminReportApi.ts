@@ -59,8 +59,8 @@ export async function fetchReport(
   params?: ReportFilterParams
 ): Promise<ReportResponse> {
   const endpoint = REPORT_ENDPOINT_MAP[reportType];
-  const rows = await unwrapApiResponse(
-    apiClient.get<ApiResponse<ReportRow[]>>(`/admin/reports/${endpoint}`, {
+  const raw = await unwrapApiResponse(
+    apiClient.get<ApiResponse<ReportRow[] | Record<string, unknown>>>(`/admin/reports/${endpoint}`, {
       params: {
         from: toIsoBoundary(params?.from, false),
         to: toIsoBoundary(params?.to, true),
@@ -68,11 +68,40 @@ export async function fetchReport(
       },
     })
   );
+
+  if (Array.isArray(raw)) {
+    return {
+      reportType,
+      fromDate: params?.from ?? null,
+      toDate: params?.to ?? null,
+      rows: raw,
+    };
+  }
+
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>;
+    const arrayKey = Object.keys(obj).find((k) => Array.isArray(obj[k]));
+    const rows = arrayKey && Array.isArray(obj[arrayKey]) ? (obj[arrayKey] as ReportRow[]) : [];
+    const summary: Record<string, ReportCellValue> = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (k !== arrayKey && (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' || v === null)) {
+        summary[k] = v;
+      }
+    }
+    return {
+      reportType,
+      fromDate: params?.from ?? null,
+      toDate: params?.to ?? null,
+      summary: Object.keys(summary).length > 0 ? summary : undefined,
+      rows,
+    };
+  }
+
   return {
     reportType,
     fromDate: params?.from ?? null,
     toDate: params?.to ?? null,
-    rows: Array.isArray(rows) ? rows : [],
+    rows: [],
   };
 }
 

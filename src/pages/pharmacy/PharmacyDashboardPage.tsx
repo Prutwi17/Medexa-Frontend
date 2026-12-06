@@ -63,7 +63,7 @@ export function PharmacyDashboardPage() {
             {profile?.pharmacyName || 'Pharmacy Partner Console'}
           </h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Manage drug licenses, delivery zones, approved medicines, and FEFO batch stock.
+            Manage drug licenses, delivery zones, medicines, and batch stock.
           </p>
         </div>
         {profile && (

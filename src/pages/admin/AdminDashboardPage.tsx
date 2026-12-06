@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Activity,
   Banknote,
   Building2,
   CheckCircle2,
   ClipboardList,
   CreditCard,
   FileText,
+  LayoutGrid,
   Package,
   Pill,
   RefreshCw,
@@ -24,6 +25,7 @@ import {
   CardTitle,
   PageLoader,
 } from '@/components/ui';
+import { ROUTES } from '@/config/routes';
 import { fetchDashboardStats, type DashboardStats } from '@/features/admin/adminDashboardApi';
 import { normalizeApiError } from '@/lib/errorHandler';
 
@@ -96,54 +98,63 @@ export function AdminDashboardPage() {
       value: stats.totalCustomers.toLocaleString(),
       description: 'Registered customer accounts',
       icon: Users,
+      to: ROUTES.ADMIN_ORDERS,
     },
     {
       label: 'Active Pharmacies',
       value: stats.activePharmacies.toLocaleString(),
       description: 'Verified dispensing partners',
       icon: Building2,
+      to: ROUTES.ADMIN_PHARMACIES,
     },
     {
       label: 'Pending Pharmacy Approvals',
       value: stats.pendingPharmacyApprovals.toLocaleString(),
-      description: 'Licenses awaiting compliance review',
+      description: 'Licenses awaiting review',
       icon: ShieldAlert,
+      to: ROUTES.ADMIN_PHARMACIES,
     },
     {
       label: 'Total Medicines',
       value: stats.totalMedicines.toLocaleString(),
-      description: 'Catalog SKUs across pharmacies',
+      description: 'Catalog SKUs',
       icon: Pill,
+      to: ROUTES.ADMIN_MEDICINES,
     },
     {
       label: 'Pending Medicine Approvals',
       value: stats.pendingMedicineApprovals.toLocaleString(),
       description: 'Submissions needing review',
       icon: ClipboardList,
+      to: ROUTES.ADMIN_MEDICINES,
     },
     {
       label: 'Pending Prescriptions',
       value: stats.pendingPrescriptions.toLocaleString(),
-      description: 'Rx documents awaiting validation',
+      description: 'Rx documents awaiting review',
       icon: FileText,
+      to: ROUTES.ADMIN_ORDERS,
     },
     {
       label: 'Total Orders',
       value: stats.totalOrders.toLocaleString(),
-      description: 'Cumulative marketplace orders',
+      description: 'Marketplace orders',
       icon: Package,
+      to: ROUTES.ADMIN_ORDERS,
     },
     {
       label: 'Active Deliveries',
       value: stats.activeDeliveries.toLocaleString(),
       description: 'Assigned or out for delivery',
       icon: Truck,
+      to: ROUTES.ADMIN_DELIVERIES,
     },
     {
       label: 'Completed Deliveries',
       value: stats.completedDeliveries.toLocaleString(),
-      description: 'OTP-verified drop-offs',
+      description: 'Delivered orders',
       icon: CheckCircle2,
+      to: ROUTES.ADMIN_DELIVERIES,
     },
   ];
 
@@ -151,26 +162,30 @@ export function AdminDashboardPage() {
     {
       label: 'Total Payments',
       value: formatCurrency(stats.totalPayments),
-      description: 'Captured Razorpay checkout volume',
+      description: 'Captured payment volume',
       icon: CreditCard,
+      to: ROUTES.ADMIN_PAYMENTS,
     },
     {
       label: 'Processed Refunds',
       value: `${stats.processedRefundsCount.toLocaleString()} (${stats.pendingRefundsCount} pending)`,
-      description: 'Settled & pending customer refunds',
+      description: 'Settled & pending refunds',
       icon: RotateCcw,
+      to: ROUTES.ADMIN_PAYMENTS,
     },
     {
       label: 'Pending Payouts',
       value: formatCurrency(stats.pendingPayouts),
-      description: 'Net pharmacy settlements due',
+      description: 'Pharmacy payouts due',
       icon: Wallet,
+      to: ROUTES.ADMIN_PAYOUTS,
     },
     {
       label: 'Paid Pharmacy Payouts',
       value: formatCurrency(stats.paidPayoutsAmount),
       description: `Commission: ${formatCurrency(stats.totalPlatformCommission)}`,
       icon: Banknote,
+      to: ROUTES.ADMIN_PAYOUTS,
     },
   ];
 
@@ -178,9 +193,9 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Medexa Operations Dashboard</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Operations Dashboard</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Live marketplace health across customers, pharmacies, prescriptions, orders, and settlements.
+            Overview of customers, pharmacies, orders, deliveries, and payouts.
           </p>
         </div>
         <Button
@@ -195,7 +210,7 @@ export function AdminDashboardPage() {
 
       <section aria-labelledby="ops-overview-heading" className="space-y-3">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-brand-700" aria-hidden="true" />
+          <LayoutGrid className="h-4 w-4 text-brand-700" aria-hidden="true" />
           <h2 id="ops-overview-heading" className="text-base font-semibold text-ink-primary">
             Marketplace Operations
           </h2>
@@ -205,18 +220,20 @@ export function AdminDashboardPage() {
           {operationalMetrics.map((metric) => {
             const Icon = metric.icon;
             return (
-              <Card key={metric.label}>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    {metric.label}
-                  </span>
-                  <Icon className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-                </div>
-                <CardTitle className="mt-2 text-2xl font-bold tabular-nums">
-                  {metric.value}
-                </CardTitle>
-                <CardDescription className="mt-1 text-xs">{metric.description}</CardDescription>
-              </Card>
+              <Link key={metric.label} to={metric.to} className="block group">
+                <Card className="h-full transition-colors group-hover:border-brand-600">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                      {metric.label}
+                    </span>
+                    <Icon className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+                  </div>
+                  <CardTitle className="mt-2 text-2xl font-bold tabular-nums">
+                    {metric.value}
+                  </CardTitle>
+                  <CardDescription className="mt-1 text-xs">{metric.description}</CardDescription>
+                </Card>
+              </Link>
             );
           })}
         </div>
@@ -234,18 +251,20 @@ export function AdminDashboardPage() {
           {financialMetrics.map((metric) => {
             const Icon = metric.icon;
             return (
-              <Card key={metric.label} elevated>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    {metric.label}
-                  </span>
-                  <Icon className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-                </div>
-                <CardTitle className="mt-2 text-xl sm:text-2xl font-bold tabular-nums">
-                  {metric.value}
-                </CardTitle>
-                <CardDescription className="mt-1 text-xs">{metric.description}</CardDescription>
-              </Card>
+              <Link key={metric.label} to={metric.to} className="block group">
+                <Card elevated className="h-full transition-colors group-hover:border-brand-600">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                      {metric.label}
+                    </span>
+                    <Icon className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+                  </div>
+                  <CardTitle className="mt-2 text-xl sm:text-2xl font-bold tabular-nums">
+                    {metric.value}
+                  </CardTitle>
+                  <CardDescription className="mt-1 text-xs">{metric.description}</CardDescription>
+                </Card>
+              </Link>
             );
           })}
         </div>

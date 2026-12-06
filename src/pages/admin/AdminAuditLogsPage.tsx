@@ -156,9 +156,9 @@ export function AdminAuditLogsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Platform Audit Logs</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Audit Logs</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Inspect correlation-traced compliance, prescription, payout, and administrative events.
+            Review system, coupon, payout, salary, and moderation activity records.
           </p>
         </div>
         <Button
@@ -195,6 +195,7 @@ export function AdminAuditLogsPage() {
               { value: 'COUPON', label: 'Coupon' },
               { value: 'REVIEW', label: 'Review' },
               { value: 'DELIVERY', label: 'Delivery' },
+              { value: 'RIDER_SALARY', label: 'Rider Salary' },
               { value: 'USER', label: 'User' },
             ]}
           />

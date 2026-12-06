@@ -1,41 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { MedicineProductCard } from '@/components/storefront/MedicineProductCard';
 import { AlertBanner, Button, Card, PageLoader } from '@/components/ui';
-import { useNotifications } from '@/components/ui/NotificationContext';
 import { ROUTES } from '@/config/routes';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
+import {
+  useAddToCartMutation,
+  useToggleWishlistMutation,
+  WISHLIST_QUERY_KEY,
+} from '@/features/storefront/useStorefrontSync';
 import { normalizeApiError } from '@/lib/errorHandler';
-import type { PublicMedicine } from '@/types/catalog';
 
 export function CustomerWishlistPage() {
-  const queryClient = useQueryClient();
-  const { notify } = useNotifications();
-
   const wishlistQuery = useQuery({
-    queryKey: ['customer', 'wishlist'],
+    queryKey: WISHLIST_QUERY_KEY,
     queryFn: storefrontApi.listWishlist,
   });
 
-  const addToCartMutation = useMutation({
-    mutationFn: (med: PublicMedicine) => storefrontApi.addToCart({ medicineId: med.id, quantity: 1 }),
-    onSuccess: (_cart, med) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
-      notify({ variant: 'success', title: 'Moved to Cart', message: med.name });
-    },
-    onError: (err) => {
-      notify({ variant: 'error', title: 'Cannot Add to Cart', message: normalizeApiError(err).message });
-    },
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: (med: PublicMedicine) => storefrontApi.removeFromWishlist(med.id),
-    onSuccess: (_res, med) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'wishlist'] });
-      notify({ variant: 'info', title: 'Removed from Wishlist', message: med.name });
-    },
-  });
+  const addToCartMutation = useAddToCartMutation();
+  const removeMutation = useToggleWishlistMutation();
 
   if (wishlistQuery.isLoading) {
     return <PageLoader message="Loading your saved medicines..." />;
@@ -57,14 +41,14 @@ export function CustomerWishlistPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Saved Medicines (Wishlist)</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Wishlist</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Bookmark approved medicines from verified pharmacies for quick reordering.
+            Your saved medicines for quick reordering.
           </p>
         </div>
         <Link to={ROUTES.MEDICINES}>
           <Button variant="outline" size="sm">
-            Explore Catalog
+            Browse Medicines
           </Button>
         </Link>
       </div>
@@ -87,8 +71,8 @@ export function CustomerWishlistPage() {
               key={entry.wishlistItemId}
               medicine={entry.medicine}
               wishlisted
-              busy={addToCartMutation.isPending || removeMutation.isPending}
-              onQuickAdd={(med) => addToCartMutation.mutate(med)}
+              busy={addToCartMutation.isPending}
+              onQuickAdd={(med) => addToCartMutation.mutate({ medicine: med, quantity: 1 })}
               onToggleWishlist={(med) => removeMutation.mutate(med)}
             />
           ))}

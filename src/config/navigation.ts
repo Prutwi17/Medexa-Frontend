@@ -1,7 +1,7 @@
 import {
-  Activity,
   Banknote,
   BarChart3,
+  Boxes,
   Building2,
   ClipboardCheck,
   CreditCard,
@@ -50,7 +50,7 @@ export const PORTAL_NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { label: 'Overview', to: ROUTES.PHARMACY_DASHBOARD, icon: LayoutDashboard },
     { label: 'Profile & Licenses', to: ROUTES.PHARMACY_PROFILE, icon: Building2 },
     { label: 'Medicines', to: ROUTES.PHARMACY_MEDICINES, icon: Pill },
-    { label: 'Batch Inventory', to: ROUTES.PHARMACY_INVENTORY, icon: Activity },
+    { label: 'Batch Inventory', to: ROUTES.PHARMACY_INVENTORY, icon: Boxes },
     { label: 'Rx Reviews', to: ROUTES.PHARMACY_PRESCRIPTIONS, icon: ClipboardCheck },
     { label: 'Orders', to: ROUTES.PHARMACY_ORDERS, icon: Package },
     { label: 'Payout Ledger', to: ROUTES.PHARMACY_PAYOUTS, icon: Wallet },

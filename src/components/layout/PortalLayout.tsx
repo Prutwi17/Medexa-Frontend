@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, Menu, X } from 'lucide-react';
+import { ArrowLeft, Heart, LogOut, Menu, ShoppingBag, X } from 'lucide-react';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { Badge, BrandLogo, Button } from '@/components/ui';
 import { PORTAL_LABELS, PORTAL_NAV_BY_ROLE } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useCustomerNavCounts } from '@/features/storefront/useStorefrontSync';
 import { cn } from '@/lib/cn';
 import type { UserRole } from '@/types/auth';
 
@@ -16,7 +17,15 @@ interface PortalLayoutProps {
 export function PortalLayout({ role }: PortalLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { cartCount, wishlistCount } = useCustomerNavCounts(role === 'CUSTOMER');
   const navigate = useNavigate();
+
+  const getItemBadge = (to: string): number => {
+    if (role !== 'CUSTOMER') return 0;
+    if (to === ROUTES.CUSTOMER_CART) return cartCount;
+    if (to === ROUTES.CUSTOMER_WISHLIST) return wishlistCount;
+    return 0;
+  };
   const navItems = PORTAL_NAV_BY_ROLE[role];
   const portalMeta = PORTAL_LABELS[role];
   const RoleIcon = portalMeta.icon;
@@ -59,21 +68,29 @@ export function PortalLayout({ role }: PortalLayoutProps) {
           <ul className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const badgeCount = getItemBadge(item.to);
               return (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 rounded-[var(--medexa-radius-md)] px-3 py-2.5 text-sm font-medium transition-colors',
+                        'flex items-center justify-between gap-3 rounded-[var(--medexa-radius-md)] px-3 py-2.5 text-sm font-medium transition-colors',
                         isActive
                           ? 'bg-brand-100 text-brand-900 border-s-3 border-brand-700'
                           : 'text-ink-secondary hover:bg-surface-soft hover:text-ink-primary'
                       )
                     }
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
+                    <span className="flex items-center gap-3">
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </span>
+                    {badgeCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#046c4e] px-1.5 text-[11px] font-bold leading-none text-white tabular-nums">
+                        {badgeCount}
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               );
@@ -121,13 +138,39 @@ export function PortalLayout({ role }: PortalLayoutProps) {
             </button>
             <div>
               <p className="text-sm font-semibold text-ink-primary">{portalMeta.title}</p>
-              <p className="text-xs text-ink-muted hidden sm:block">
-                Medexa Multi-Vendor Clinical Operations
-              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
+            {role === 'CUSTOMER' && (
+              <>
+                <Link
+                  to={ROUTES.CUSTOMER_WISHLIST}
+                  aria-label={`Wishlist${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
+                >
+                  <Heart className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b42318] px-1 text-[11px] font-bold leading-none text-white tabular-nums">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  to={ROUTES.CUSTOMER_CART}
+                  aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ''}`}
+                  className="relative inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-surface-soft"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
+                  <span>Cart</span>
+                  {cartCount > 0 && (
+                    <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#046c4e] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+              </>
+            )}
             <NotificationBell />
             <Badge variant="neutral">{role}</Badge>
             <Button
@@ -152,6 +195,7 @@ export function PortalLayout({ role }: PortalLayoutProps) {
             <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {navItems.map((item) => {
                 const Icon = item.icon;
+                const badgeCount = getItemBadge(item.to);
                 return (
                   <li key={item.to}>
                     <NavLink
@@ -159,15 +203,22 @@ export function PortalLayout({ role }: PortalLayoutProps) {
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center gap-2.5 rounded-[var(--medexa-radius-md)] px-3 py-2.5 text-sm font-medium',
+                          'flex items-center justify-between gap-2.5 rounded-[var(--medexa-radius-md)] px-3 py-2.5 text-sm font-medium',
                           isActive
                             ? 'bg-brand-100 text-brand-900'
                             : 'text-ink-secondary hover:bg-surface-soft'
                         )
                       }
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{item.label}</span>
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </span>
+                      {badgeCount > 0 && (
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#046c4e] px-1.5 text-[11px] font-bold leading-none text-white tabular-nums">
+                          {badgeCount}
+                        </span>
+                      )}
                     </NavLink>
                   </li>
                 );

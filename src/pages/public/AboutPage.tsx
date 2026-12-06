@@ -3,30 +3,30 @@ import { Link } from 'react-router-dom';
 import { Badge, Button, Card, CardDescription, CardTitle } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 
-const CLINICAL_PILLARS = [
+const TRUST_PILLARS = [
   {
     icon: ShieldCheck,
-    title: 'Drug-License Verified Pharmacies',
+    title: 'Licensed Pharmacies',
     description:
-      'Every pharmacy operating on Medexa submits valid retail drug licenses and registered pharmacist credentials for admin approval before listing products.',
+      'Every pharmacy on Medexa is verified with a valid retail drug license and registered pharmacist.',
   },
   {
     icon: FileCheck2,
-    title: 'Pharmacist-Verified Prescriptions',
+    title: 'Prescription Verification',
     description:
-      'Schedule H, H1, and X medicines require uploaded medical prescriptions approved by authorized pharmacy personnel prior to dispatch.',
+      'Prescription medicines require a valid doctor prescription reviewed before dispatch.',
   },
   {
     icon: Truck,
-    title: 'Batch Traceability & FEFO Inventory',
+    title: 'Tracked Delivery',
     description:
-      'Orders reserve stock using First-Expiry-First-Out batch rules with full stock movement history and expiry protection.',
+      'Real-time status updates from pharmacy packing to doorstep delivery.',
   },
   {
     icon: Lock,
-    title: 'OTP-Protected Handover & Auditability',
+    title: 'OTP-Confirmed Handover',
     description:
-      'Independent order tracking per dispensing pharmacy paired with OTP confirmation ensures authentic patient-side delivery.',
+      'Deliveries are completed with customer OTP verification for safe handover.',
   },
 ];
 
@@ -38,20 +38,19 @@ export function AboutPage() {
           About Medexa
         </Badge>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
-          Clinical-grade multi-vendor medicine delivery built on accountability.
+          Genuine medicines from trusted local pharmacies.
         </h1>
         <p className="mt-3 text-base leading-relaxed text-ink-secondary">
-          Medexa connects patients with verified local pharmacies through a regulated digital
-          storefront. Instead of opaque fulfillment, every listing, batch, prescription approval, and
-          delivery zone is verified against pharmacy licenses and government-recognized schedule rules.
+          Medexa connects patients with verified community pharmacies for reliable doorstep
+          medicine delivery.
         </p>
       </header>
 
       <section aria-labelledby="pillars-heading" className="grid gap-5 sm:grid-cols-2">
         <h2 id="pillars-heading" className="visually-hidden">
-          Clinical Safety Pillars
+          Why Medexa
         </h2>
-        {CLINICAL_PILLARS.map((item) => {
+        {TRUST_PILLARS.map((item) => {
           const Icon = item.icon;
           return (
             <Card key={item.title} className="h-full">
@@ -70,11 +69,9 @@ export function AboutPage() {
       <Card className="bg-surface-soft">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl">
-            <h2 className="text-lg font-bold text-ink-primary">Strict Non-Substitution Policy</h2>
+            <h2 className="text-lg font-bold text-ink-primary">Exact Prescribed Medicines</h2>
             <p className="mt-1 text-sm text-ink-secondary">
-              Medexa never automatically substitutes prescribed molecules or strengths. Medicines are
-              dispensed strictly as approved by a licensed practitioner and reviewed by the dispensing
-              pharmacy.
+              Medicines are dispensed strictly as prescribed by your doctor.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

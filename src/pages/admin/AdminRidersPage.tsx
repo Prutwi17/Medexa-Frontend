@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Eye, FileText, MapPin, Search, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react';
+import { Banknote, CheckCircle2, Eye, FileText, MapPin, Search, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
@@ -13,6 +14,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
+import { ROUTES } from '@/config/routes';
 import { deliveryApi } from '@/features/delivery/deliveryApi';
 import { useDebounce } from '@/hooks/useDebounce';
 import { normalizeApiError } from '@/lib/errorHandler';
@@ -103,11 +105,18 @@ export function AdminRidersPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-primary">Rider Fleet &amp; Verification Management</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Review driving licences and KYC documents, configure dispatch fees/capacity, and manage rider availability.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-ink-primary">Riders &amp; KYC</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Review driving licences, KYC documents, delivery fees, and availability.
+          </p>
+        </div>
+        <Link to={`${ROUTES.ADMIN_PAYOUTS}?tab=RIDERS`}>
+          <Button variant="outline" size="sm" leftIcon={<Banknote className="h-4 w-4" />}>
+            Manage Rider Salaries
+          </Button>
+        </Link>
       </div>
 
       <Card className="grid gap-4 sm:grid-cols-3">

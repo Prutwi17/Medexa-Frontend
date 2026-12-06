@@ -2,21 +2,25 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, RefreshCw, Star, XCircle } from 'lucide-react';
 import {
   AlertBanner,
+  Badge,
   Button,
   Modal,
   PageLoader,
   Table,
+  Tabs,
   Textarea,
   type TableColumn,
 } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import {
-  listPendingReviews,
+  listAdminReviews,
   moderateReview,
   type AdminReviewRecord,
 } from '@/features/admin/adminReviewApi';
 import { cn } from '@/lib/cn';
 import { normalizeApiError } from '@/lib/errorHandler';
+
+type ReviewTab = 'ALL' | 'PENDING' | 'APPROVED';
 
 function RatingStars({ rating }: { rating: number }) {
   return (
@@ -39,6 +43,7 @@ function RatingStars({ rating }: { rating: number }) {
 export function AdminReviewsPage() {
   const { notify } = useNotifications();
 
+  const [tab, setTab] = useState<ReviewTab>('ALL');
   const [reviews, setReviews] = useState<AdminReviewRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,33 +52,34 @@ export function AdminReviewsPage() {
   const [rejectTarget, setRejectTarget] = useState<AdminReviewRecord | null>(null);
   const [rejectNotes, setRejectNotes] = useState('');
 
-  const loadPendingReviews = useCallback(async () => {
+  const loadReviews = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await listPendingReviews({ size: 50 });
+      const approved = tab === 'APPROVED' ? true : tab === 'PENDING' ? false : undefined;
+      const res = await listAdminReviews({ approved, size: 50 });
       setReviews(res.items);
     } catch (err) {
       setError(normalizeApiError(err).message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tab]);
 
   useEffect(() => {
-    void loadPendingReviews();
-  }, [loadPendingReviews]);
+    void loadReviews();
+  }, [loadReviews]);
 
   const handleApprove = async (review: AdminReviewRecord) => {
     setActionId(review.id);
     try {
       await moderateReview(review.id, { approved: true });
-      setReviews((prev) => prev.filter((item) => item.id !== review.id));
       notify({
         variant: 'success',
         title: 'Review Approved',
         message: `Published customer review for ${review.pharmacyName}.`,
       });
+      await loadReviews();
     } catch (err) {
       notify({ variant: 'error', title: 'Approval Failed', message: normalizeApiError(err).message });
     } finally {
@@ -89,16 +95,16 @@ export function AdminReviewsPage() {
       await moderateReview(rejectTarget.id, {
         approved: false,
       });
-      setReviews((prev) => prev.filter((item) => item.id !== rejectTarget.id));
       notify({
         variant: 'info',
-        title: 'Review Rejected',
-        message: `Review from ${rejectTarget.customerName} has been declined.`,
+        title: 'Review Hidden',
+        message: `Review from ${rejectTarget.customerName} is hidden from storefront listings.`,
       });
       setRejectTarget(null);
       setRejectNotes('');
+      await loadReviews();
     } catch (err) {
-      notify({ variant: 'error', title: 'Rejection Failed', message: normalizeApiError(err).message });
+      notify({ variant: 'error', title: 'Action Failed', message: normalizeApiError(err).message });
     } finally {
       setActionId(null);
     }
@@ -146,31 +152,44 @@ export function AdminReviewsPage() {
       ),
     },
     {
+      key: 'status',
+      header: 'Status',
+      render: (r) => (
+        <Badge variant={r.approved ? 'success' : 'warning'}>
+          {r.approved ? 'Approved' : 'Pending / Hidden'}
+        </Badge>
+      ),
+    },
+    {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            loading={actionId === r.id}
-            leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
-            onClick={() => void handleApprove(r)}
-          >
-            Approve
-          </Button>
-          <Button
-            size="sm"
-            variant="danger"
-            disabled={actionId === r.id}
-            leftIcon={<XCircle className="h-3.5 w-3.5" />}
-            onClick={() => {
-              setRejectTarget(r);
-              setRejectNotes('');
-            }}
-          >
-            Reject
-          </Button>
+          {!r.approved && (
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={actionId === r.id}
+              leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
+              onClick={() => void handleApprove(r)}
+            >
+              Approve
+            </Button>
+          )}
+          {r.approved && (
+            <Button
+              size="sm"
+              variant="danger"
+              disabled={actionId === r.id}
+              leftIcon={<XCircle className="h-3.5 w-3.5" />}
+              onClick={() => {
+                setRejectTarget(r);
+                setRejectNotes('');
+              }}
+            >
+              Hide
+            </Button>
+          )}
         </div>
       ),
     },
@@ -180,41 +199,52 @@ export function AdminReviewsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Review Moderation Queue</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Customer Reviews</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Verify customer pharmacy feedback before publishing to storefront listings.
+            Approve or hide customer reviews for partner pharmacies.
           </p>
         </div>
         <Button
           variant="outline"
           size="sm"
           leftIcon={<RefreshCw className="h-4 w-4" />}
-          onClick={() => void loadPendingReviews()}
+          onClick={() => void loadReviews()}
         >
-          Refresh Queue
+          Refresh
         </Button>
       </div>
 
+      <Tabs<ReviewTab>
+        label="Filter reviews by status"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'ALL', label: 'All Reviews' },
+          { value: 'PENDING', label: 'Pending / Hidden' },
+          { value: 'APPROVED', label: 'Approved' },
+        ]}
+      />
+
       {loading ? (
-        <PageLoader message="Loading pending customer reviews..." />
+        <PageLoader message="Loading customer reviews..." />
       ) : error ? (
         <AlertBanner
           variant="error"
-          title="Unable to load pending reviews"
+          title="Unable to load reviews"
           description={error}
           action={
-            <Button size="sm" variant="outline" onClick={() => void loadPendingReviews()}>
+            <Button size="sm" variant="outline" onClick={() => void loadReviews()}>
               Retry
             </Button>
           }
         />
       ) : (
         <Table
-          caption="Pending customer reviews moderation table"
+          caption="Customer reviews moderation table"
           columns={columns}
           data={reviews}
           rowKey={(r) => r.id}
-          emptyMessage="All caught up — there are no pending customer reviews to moderate."
+          emptyMessage="No customer reviews match the selected filter."
         />
       )}
 

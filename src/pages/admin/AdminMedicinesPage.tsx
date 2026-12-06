@@ -63,8 +63,9 @@ const EMPTY_FORM: CatalogFormState = {
 export function AdminMedicinesPage() {
   const queryClient = useQueryClient();
   const { notify } = useNotifications();
-  const [tab, setTab] = useState<AdminMedTab>('PENDING_APPROVAL');
+  const [tab, setTab] = useState<AdminMedTab>('ALL');
   const [searchInput, setSearchInput] = useState('');
+  const [page, setPage] = useState(0);
   const debouncedSearch = useDebounce(searchInput, 250);
 
   const [rejectingMed, setRejectingMed] = useState<PharmacyMedicine | null>(null);
@@ -86,23 +87,25 @@ export function AdminMedicinesPage() {
   });
 
   const queueQuery = useQuery({
-    queryKey: ['admin', 'medicines', tab, debouncedSearch],
+    queryKey: ['admin', 'medicines', tab, debouncedSearch, page],
     enabled: tab !== 'INVENTORY',
     queryFn: () =>
       catalogApi.listAdminMedicines({
         status: tab === 'ALL' ? undefined : (tab as MedicineApprovalStatus),
         q: debouncedSearch.trim() || undefined,
-        size: 50,
+        page,
+        size: 20,
       }),
   });
 
   const inventoryQuery = useQuery({
-    queryKey: ['admin', 'medicines', 'inventory', debouncedSearch],
+    queryKey: ['admin', 'medicines', 'inventory', debouncedSearch, page],
     enabled: tab === 'INVENTORY',
     queryFn: () =>
       catalogApi.listAdminInventory({
         q: debouncedSearch.trim() || undefined,
-        size: 50,
+        page,
+        size: 20,
       }),
   });
 
@@ -339,9 +342,9 @@ export function AdminMedicinesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Central Medicine Catalog &amp; Approvals</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Medicines &amp; Inventory</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Manage central catalog medicines, bulk CSV imports, pharmacy submissions, and active pharmacy inventory.
+            Manage central catalog medicines, CSV imports, approvals, and pharmacy inventory.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -368,7 +371,10 @@ export function AdminMedicinesPage() {
           <Input
             label="Search catalog & inventory"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => {
+              setSearchInput(e.target.value);
+              setPage(0);
+            }}
             placeholder="Medicine, brand, composition, or pharmacy"
             leftAddon={<Search className="h-4 w-4" />}
           />
@@ -378,12 +384,15 @@ export function AdminMedicinesPage() {
       <Tabs<AdminMedTab>
         label="Medicine management tabs"
         value={tab}
-        onChange={setTab}
+        onChange={(nextTab) => {
+          setTab(nextTab);
+          setPage(0);
+        }}
         options={[
+          { value: 'ALL', label: 'All Medicines' },
           { value: 'PENDING_APPROVAL', label: 'Pending Approval' },
           { value: 'APPROVED', label: 'Approved Catalog' },
           { value: 'REJECTED', label: 'Rejected' },
-          { value: 'ALL', label: 'All Medicines' },
           { value: 'INVENTORY', label: 'Pharmacy Inventory' },
         ]}
       />
@@ -398,13 +407,40 @@ export function AdminMedicinesPage() {
             description={normalizeApiError(inventoryQuery.error).message}
           />
         ) : (
-          <Table
-            caption="Pharmacy inventory across central catalog"
-            columns={inventoryColumns}
-            data={inventoryQuery.data?.items ?? []}
-            rowKey={(inv) => inv.id}
-            emptyMessage="No pharmacy inventory records found."
-          />
+          <div className="space-y-4">
+            <Table
+              caption="Pharmacy inventory across central catalog"
+              columns={inventoryColumns}
+              data={inventoryQuery.data?.items ?? []}
+              rowKey={(inv) => inv.id}
+              emptyMessage="No pharmacy inventory records found."
+            />
+            {inventoryQuery.data?.pagination && inventoryQuery.data.pagination.totalPages > 1 && (
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs text-ink-secondary">
+                  Page {inventoryQuery.data.pagination.page + 1} of {inventoryQuery.data.pagination.totalPages}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!inventoryQuery.data.pagination.hasPrevious}
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!inventoryQuery.data.pagination.hasNext}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         )
       ) : queueQuery.isLoading ? (
         <PageLoader message="Loading medicine catalog..." />
@@ -415,13 +451,40 @@ export function AdminMedicinesPage() {
           description={normalizeApiError(queueQuery.error).message}
         />
       ) : (
-        <Table
-          caption="Central catalog and approval queue"
-          columns={columns}
-          data={queueQuery.data?.items ?? []}
-          rowKey={(m) => m.id}
-          emptyMessage="No medicine records in this view."
-        />
+        <div className="space-y-4">
+          <Table
+            caption="Central catalog and approval queue"
+            columns={columns}
+            data={queueQuery.data?.items ?? []}
+            rowKey={(m) => m.id}
+            emptyMessage="No medicine records in this view."
+          />
+          {queueQuery.data?.pagination && queueQuery.data.pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-ink-secondary">
+                Page {queueQuery.data.pagination.page + 1} of {queueQuery.data.pagination.totalPages}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!queueQuery.data.pagination.hasPrevious}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!queueQuery.data.pagination.hasNext}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Create / Edit Central Medicine Modal */}

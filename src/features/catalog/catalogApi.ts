@@ -363,4 +363,60 @@ export const catalogApi = {
       })
     );
   },
+
+  fetchProtectedFileBlob: async (pathOrUrl: string): Promise<Blob> => {
+    const normalized = pathOrUrl.startsWith('/api/v1/')
+      ? pathOrUrl.slice('/api/v1'.length)
+      : pathOrUrl;
+    const res = await apiClient.get<Blob>(normalized, { responseType: 'blob' });
+    return res.data;
+  },
+
+  listClassificationRules: () =>
+    unwrapApiResponse(
+      apiClient.get<
+        ApiResponse<
+          Array<{
+            classificationCode: string;
+            displayName: string;
+            prescriptionRequired: boolean;
+            defaultRxValidityDays: number;
+            maxUnitsPerOrder: number;
+            autoSubstitutionAllowed: boolean;
+            requiresPharmacistLicenseCheck: boolean;
+            warningText?: string | null;
+            active: boolean;
+          }>
+        >
+      >('/admin/medicines/classifications')
+    ),
+
+  updateClassificationRule: (
+    code: string,
+    payload: {
+      displayName: string;
+      prescriptionRequired: boolean;
+      defaultRxValidityDays: number;
+      maxUnitsPerOrder: number;
+      autoSubstitutionAllowed: boolean;
+      requiresPharmacistLicenseCheck: boolean;
+      warningText?: string | null;
+      active: boolean;
+    }
+  ) =>
+    unwrapApiResponse(
+      apiClient.put<
+        ApiResponse<{
+          classificationCode: string;
+          displayName: string;
+          prescriptionRequired: boolean;
+          defaultRxValidityDays: number;
+          maxUnitsPerOrder: number;
+          autoSubstitutionAllowed: boolean;
+          requiresPharmacistLicenseCheck: boolean;
+          warningText?: string | null;
+          active: boolean;
+        }>
+      >(`/admin/medicines/classifications/${encodeURIComponent(code)}`, payload)
+    ),
 };

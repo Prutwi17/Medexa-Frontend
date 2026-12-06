@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -18,6 +18,11 @@ import { resolveMediaUrl } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
+import {
+  useAddToCartMutation,
+  useCustomerNavCounts,
+  useToggleWishlistMutation,
+} from '@/features/storefront/useStorefrontSync';
 import { normalizeApiError } from '@/lib/errorHandler';
 import type { PublicMedicine } from '@/types/catalog';
 import type { DeliveryZoneCheck } from '@/types/storefront';
@@ -29,7 +34,6 @@ export function HomePage() {
   const [rxGuideOpen, setRxGuideOpen] = useState(false);
 
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { notify } = useNotifications();
   const { isAuthenticated, user } = useAuth();
   const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
@@ -45,11 +49,9 @@ export function HomePage() {
     enabled: isCustomer,
   });
 
-  const wishlistQuery = useQuery({
-    queryKey: ['customer', 'wishlist'],
-    queryFn: storefrontApi.listWishlist,
-    enabled: isCustomer,
-  });
+  const { wishlistIds } = useCustomerNavCounts(isCustomer);
+  const addToCartMutation = useAddToCartMutation();
+  const toggleWishlistMutation = useToggleWishlistMutation();
 
   const zoneCheckMutation = useMutation({
     mutationFn: (postalCode: string) => storefrontApi.checkPostalDelivery(postalCode),
@@ -62,55 +64,6 @@ export function HomePage() {
       });
     },
   });
-
-  const addToCartMutation = useMutation({
-    mutationFn: (medicine: PublicMedicine) =>
-      storefrontApi.addToCart({ medicineId: medicine.id, quantity: 1 }),
-    onSuccess: (_cart, medicine) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
-      notify({
-        variant: 'success',
-        title: 'Added to Cart',
-        message: `${medicine.name} was added to your pharmacy cart.`,
-      });
-    },
-    onError: (error) => {
-      notify({
-        variant: 'error',
-        title: 'Unable to Add to Cart',
-        message: normalizeApiError(error).message,
-      });
-    },
-  });
-
-  const toggleWishlistMutation = useMutation({
-    mutationFn: async (medicine: PublicMedicine) => {
-      const saved = wishlistIds.has(medicine.id);
-      if (saved) {
-        await storefrontApi.removeFromWishlist(medicine.id);
-        return { saved: false, name: medicine.name };
-      }
-      await storefrontApi.addToWishlist(medicine.id);
-      return { saved: true, name: medicine.name };
-    },
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'wishlist'] });
-      notify({
-        variant: 'success',
-        title: result.saved ? 'Saved to Wishlist' : 'Removed from Wishlist',
-        message: result.name,
-      });
-    },
-    onError: (error) => {
-      notify({
-        variant: 'error',
-        title: 'Wishlist Update Failed',
-        message: normalizeApiError(error).message,
-      });
-    },
-  });
-
-  const wishlistIds = new Set((wishlistQuery.data ?? []).map((entry) => entry.medicine.id));
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -134,7 +87,7 @@ export function HomePage() {
       navigate(ROUTES.LOGIN);
       return;
     }
-    addToCartMutation.mutate(medicine);
+    addToCartMutation.mutate({ medicine, quantity: 1 });
   };
 
   const handleWishlist = (medicine: PublicMedicine) => {
@@ -352,14 +305,9 @@ export function HomePage() {
       {/* Medicine Categories from Backend */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-ink-primary">Shop by Therapeutic Category</h2>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Active catalog categories maintained by Medexa operations.
-            </p>
-          </div>
+          <h2 className="text-xl font-bold text-ink-primary">Shop by Category</h2>
           <Link to={ROUTES.MEDICINES} className="text-sm font-semibold text-brand-700 hover:underline">
-            Explore full catalog →
+            View all →
           </Link>
         </div>
 
@@ -419,17 +367,12 @@ export function HomePage() {
         <section className="border-t border-border-subtle bg-surface-soft">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-ink-primary">Available Stock Favorites</h2>
-                <p className="mt-1 text-sm text-ink-secondary">
-                  In-stock approved medicines sorted by verified batch availability.
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-ink-primary">Popular Medicines</h2>
               <Link
                 to={`${ROUTES.MEDICINES}?inStock=true`}
                 className="text-sm font-semibold text-brand-700 hover:underline"
               >
-                View all in-stock →
+                View all →
               </Link>
             </div>
 
@@ -441,7 +384,7 @@ export function HomePage() {
                   onQuickAdd={handleQuickAdd}
                   onToggleWishlist={handleWishlist}
                   wishlisted={wishlistIds.has(med.id)}
-                  busy={addToCartMutation.isPending || toggleWishlistMutation.isPending}
+                  busy={addToCartMutation.isPending}
                 />
               ))}
             </div>
@@ -454,17 +397,12 @@ export function HomePage() {
         <section className="border-t border-border-subtle">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-ink-primary">Health &amp; Wellness Essentials (OTC)</h2>
-                <p className="mt-1 text-sm text-ink-secondary">
-                  Non-prescription everyday wellness, hydration, and supportive care products.
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-ink-primary">Health &amp; Wellness</h2>
               <Link
                 to={`${ROUTES.MEDICINES}?rx=OTC`}
                 className="text-sm font-semibold text-brand-700 hover:underline"
               >
-                Browse OTC catalog →
+                View all →
               </Link>
             </div>
 
@@ -476,7 +414,7 @@ export function HomePage() {
                   onQuickAdd={handleQuickAdd}
                   onToggleWishlist={handleWishlist}
                   wishlisted={wishlistIds.has(med.id)}
-                  busy={addToCartMutation.isPending || toggleWishlistMutation.isPending}
+                  busy={addToCartMutation.isPending}
                 />
               ))}
             </div>
@@ -489,14 +427,9 @@ export function HomePage() {
         <section className="border-t border-border-subtle bg-surface-soft">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-ink-primary">Recently Added Medicines</h2>
-                <p className="mt-1 text-sm text-ink-secondary">
-                  Latest pharmacist-verified listings published to the catalog.
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-ink-primary">Recently Added</h2>
               <Link to={ROUTES.MEDICINES} className="text-sm font-semibold text-brand-700 hover:underline">
-                View newest →
+                View all →
               </Link>
             </div>
 
@@ -508,7 +441,7 @@ export function HomePage() {
                   onQuickAdd={handleQuickAdd}
                   onToggleWishlist={handleWishlist}
                   wishlisted={wishlistIds.has(med.id)}
-                  busy={addToCartMutation.isPending || toggleWishlistMutation.isPending}
+                  busy={addToCartMutation.isPending}
                 />
               ))}
             </div>
@@ -520,10 +453,7 @@ export function HomePage() {
       {isCustomer && recentlyViewedQuery.data && recentlyViewedQuery.data.length > 0 && (
         <section className="border-t border-border-subtle">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-            <h2 className="text-xl font-bold text-ink-primary">Recently Viewed by You</h2>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Resume inspecting medicines from your recent browsing history.
-            </p>
+            <h2 className="text-xl font-bold text-ink-primary">Recently Viewed</h2>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {recentlyViewedQuery.data.slice(0, 4).map((med) => (
                 <MedicineProductCard
@@ -532,7 +462,7 @@ export function HomePage() {
                   onQuickAdd={handleQuickAdd}
                   onToggleWishlist={handleWishlist}
                   wishlisted={wishlistIds.has(med.id)}
-                  busy={addToCartMutation.isPending || toggleWishlistMutation.isPending}
+                  busy={addToCartMutation.isPending}
                 />
               ))}
             </div>
@@ -544,14 +474,9 @@ export function HomePage() {
       <section className="border-t border-border-subtle bg-surface-soft">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-ink-primary">Verified Dispensing Pharmacies</h2>
-              <p className="mt-1 text-sm text-ink-secondary">
-                Licensed partner pharmacies active on Medexa with published delivery zone rules.
-              </p>
-            </div>
+            <h2 className="text-xl font-bold text-ink-primary">Partner Pharmacies</h2>
             <Link to={ROUTES.PHARMACIES} className="text-sm font-semibold text-brand-700 hover:underline">
-              All Verified Pharmacies →
+              View all →
             </Link>
           </div>
 
@@ -587,19 +512,17 @@ export function HomePage() {
       <Modal
         open={rxGuideOpen}
         onClose={() => setRxGuideOpen(false)}
-        title="Prescription &amp; Dispensing Compliance"
-        description="Clinical safeguards enforced on Medexa."
+        title="Prescription Guidelines"
         footer={
           <Button variant="primary" onClick={() => setRxGuideOpen(false)}>
-            Understood
+            Got it
           </Button>
         }
       >
         <ul className="space-y-2.5 text-sm text-ink-secondary">
-          <li>• Only verified active pharmacies with non-expired retail drug licenses dispense orders.</li>
-          <li>• Schedule H, H1, and X products require an approved, unexpired prescription.</li>
-          <li>• Medexa never performs automatic substitution of prescribed medications.</li>
-          <li>• FEFO batch allocation reserves earliest-expiry stock safely with database locking.</li>
+          <li>• Only licensed pharmacies with valid drug licenses dispense orders.</li>
+          <li>• Prescription medicines require an approved, unexpired prescription.</li>
+          <li>• Medicines are dispensed strictly as prescribed.</li>
         </ul>
       </Modal>
     </div>

@@ -20,6 +20,7 @@ import { BrandLogo, Button } from '@/components/ui';
 import { PUBLIC_NAV_ITEMS } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useCustomerNavCounts } from '@/features/storefront/useStorefrontSync';
 import { cn } from '@/lib/cn';
 import { getDashboardRouteForRole } from '@/types/auth';
 
@@ -27,6 +28,8 @@ export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
   const { isAuthenticated, user, logout } = useAuth();
+  const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
+  const { cartCount, wishlistCount } = useCustomerNavCounts(isCustomer);
   const navigate = useNavigate();
 
   const handleHeaderSearch = (e: FormEvent) => {
@@ -102,7 +105,7 @@ export function PublicLayout() {
           </form>
 
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            {isAuthenticated && user?.role === 'CUSTOMER' && (
+            {isCustomer && (
               <>
                 <Link
                   to={ROUTES.CUSTOMER_ORDERS}
@@ -113,19 +116,30 @@ export function PublicLayout() {
                 </Link>
                 <Link
                   to={ROUTES.CUSTOMER_WISHLIST}
-                  aria-label="Wishlist"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
+                  aria-label={`Wishlist${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle text-ink-secondary hover:bg-surface-soft hover:text-ink-primary"
                 >
                   <Heart className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b42318] px-1 text-[11px] font-bold leading-none text-white tabular-nums">
+                      {wishlistCount}
+                    </span>
+                  )}
                 </Link>
               </>
             )}
             <Link
               to={ROUTES.CUSTOMER_CART}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3.5 py-1.5 text-sm font-medium text-ink-primary hover:bg-surface-soft"
+              aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ''}`}
+              className="relative inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3.5 py-1.5 text-sm font-medium text-ink-primary hover:bg-surface-soft"
             >
               <ShoppingBag className="h-4 w-4 text-brand-700" aria-hidden="true" />
               <span>Cart</span>
+              {cartCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#046c4e] px-1.5 text-[11px] font-bold leading-none text-white tabular-nums">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             {isAuthenticated && user ? (
@@ -203,6 +217,36 @@ export function PublicLayout() {
               ))}
             </ul>
             <div className="mt-4 flex flex-col gap-2 border-t border-border-subtle pt-4">
+              {isCustomer && (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to={ROUTES.CUSTOMER_WISHLIST}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[var(--medexa-radius-sm)] border border-border-subtle px-3 py-2 text-sm font-medium text-ink-primary"
+                  >
+                    <Heart className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                    <span>Wishlist</span>
+                    {wishlistCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b42318] px-1 text-[11px] font-bold text-white tabular-nums">
+                        {wishlistCount}
+                      </span>
+                    )}
+                  </Link>
+                  <Link
+                    to={ROUTES.CUSTOMER_CART}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[var(--medexa-radius-sm)] border border-border-subtle px-3 py-2 text-sm font-medium text-ink-primary"
+                  >
+                    <ShoppingBag className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                    <span>Cart</span>
+                    {cartCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#046c4e] px-1 text-[11px] font-bold text-white tabular-nums">
+                        {cartCount}
+                      </span>
+                    )}
+                  </Link>
+                </div>
+              )}
               {isAuthenticated && user ? (
                 <>
                   <Link
@@ -245,8 +289,7 @@ export function PublicLayout() {
           <div>
             <BrandLogo />
             <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
-              Multi-vendor medicine home delivery platform connecting patients with licensed
-              community pharmacies and tracked doorstep fulfillment.
+              Order genuine medicines and healthcare essentials from licensed local pharmacies.
             </p>
           </div>
 
@@ -332,7 +375,7 @@ export function PublicLayout() {
               </li>
             </ul>
             <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-              Rx-restricted medicines require verified pharmacist approval prior to dispatch.
+              Prescription medicines require a valid doctor&apos;s prescription.
             </p>
           </div>
         </div>

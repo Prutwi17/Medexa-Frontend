@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Plus, RefreshCw } from 'lucide-react';
 import {
   AlertBanner,
@@ -10,6 +11,7 @@ import {
   PageLoader,
   Select,
   Table,
+  Tabs,
   Textarea,
   type BadgeVariant,
   type TableColumn,
@@ -24,8 +26,11 @@ import {
   type PayoutStatus,
 } from '@/features/admin/adminPayoutApi';
 import { catalogApi } from '@/features/catalog/catalogApi';
+import { AdminRiderSalariesSection } from '@/pages/admin/AdminRiderSalariesSection';
 import { normalizeApiError } from '@/lib/errorHandler';
 import type { PharmacyProfile } from '@/types/catalog';
+
+type PayoutTab = 'PHARMACIES' | 'RIDERS';
 
 function payoutBadgeVariant(status: PayoutStatus): BadgeVariant {
   switch (status) {
@@ -43,6 +48,9 @@ function payoutBadgeVariant(status: PayoutStatus): BadgeVariant {
 
 export function AdminPayoutsPage() {
   const { notify } = useNotifications();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab: PayoutTab = searchParams.get('tab') === 'RIDERS' ? 'RIDERS' : 'PHARMACIES';
+  const [tab, setTab] = useState<PayoutTab>(initialTab);
 
   const [payouts, setPayouts] = useState<PayoutRecord[]>([]);
   const [pharmacies, setPharmacies] = useState<PharmacyProfile[]>([]);
@@ -84,6 +92,9 @@ export function AdminPayoutsPage() {
     try {
       const res = await catalogApi.listAdminPharmacies({ status: 'APPROVED', size: 100 });
       setPharmacies(res.items);
+      if (res.items[0]) {
+        setSelectedPharmacyId((prev) => prev || String(res.items[0].id));
+      }
     } catch {
       // Optional selector preload; manual retry still works on open
     }
@@ -287,66 +298,87 @@ export function AdminPayoutsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Pharmacy Payout Management</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Payouts &amp; Rider Salaries</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Generate periodic pharmacy settlement batches, approve net payable amounts, and record disbursement references.
+            Manage pharmacy order settlements and monthly rider salary payouts.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<RefreshCw className="h-4 w-4" />}
-            onClick={() => void loadPayouts()}
-          >
-            Refresh
-          </Button>
-          <Button
-            size="sm"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={handleOpenGenerate}
-          >
-            Generate Payout
-          </Button>
-        </div>
+        {tab === 'PHARMACIES' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<RefreshCw className="h-4 w-4" />}
+              onClick={() => void loadPayouts()}
+            >
+              Refresh
+            </Button>
+            <Button
+              size="sm"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={handleOpenGenerate}
+            >
+              Generate Payout
+            </Button>
+          </div>
+        )}
       </div>
 
-      <Card className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-end">
-        <Select
-          label="Filter by Payout Status"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          options={[
-            { value: '', label: 'All Statuses' },
-            { value: 'PENDING', label: 'Pending Approval' },
-            { value: 'APPROVED', label: 'Approved (Ready to Pay)' },
-            { value: 'PAID', label: 'Paid / Settled' },
-            { value: 'REJECTED', label: 'Rejected' },
-          ]}
-        />
-      </Card>
+      <Tabs<PayoutTab>
+        label="Switch payout management view"
+        value={tab}
+        onChange={(next) => {
+          setTab(next);
+          setSearchParams(next === 'RIDERS' ? { tab: 'RIDERS' } : {});
+        }}
+        options={[
+          { value: 'PHARMACIES', label: 'Pharmacy Payouts' },
+          { value: 'RIDERS', label: 'Rider Salaries' },
+        ]}
+      />
 
-      {loading ? (
-        <PageLoader message="Loading pharmacy payouts..." />
-      ) : error ? (
-        <AlertBanner
-          variant="error"
-          title="Unable to load payouts"
-          description={error}
-          action={
-            <Button size="sm" variant="outline" onClick={() => void loadPayouts()}>
-              Retry
-            </Button>
-          }
-        />
+      {tab === 'RIDERS' ? (
+        <AdminRiderSalariesSection />
       ) : (
-        <Table
-          caption="Pharmacy payouts settlement ledger"
-          columns={columns}
-          data={payouts}
-          rowKey={(p) => p.id}
-          emptyMessage="No pharmacy payout batches found for the selected filter."
-        />
+        <>
+          <Card className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-end">
+            <Select
+              label="Filter by Payout Status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'PENDING', label: 'Pending Approval' },
+                { value: 'APPROVED', label: 'Approved (Ready to Pay)' },
+                { value: 'PAID', label: 'Paid / Settled' },
+                { value: 'REJECTED', label: 'Rejected' },
+              ]}
+            />
+          </Card>
+
+          {loading ? (
+            <PageLoader message="Loading pharmacy payouts..." />
+          ) : error ? (
+            <AlertBanner
+              variant="error"
+              title="Unable to load payouts"
+              description={error}
+              action={
+                <Button size="sm" variant="outline" onClick={() => void loadPayouts()}>
+                  Retry
+                </Button>
+              }
+            />
+          ) : (
+            <Table
+              caption="Pharmacy payouts settlement ledger"
+              columns={columns}
+              data={payouts}
+              rowKey={(p) => p.id}
+              emptyMessage="No pharmacy payout batches found for the selected filter."
+            />
+          )}
+        </>
       )}
 
       {/* Approve Confirm Modal */}

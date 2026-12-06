@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -8,7 +8,6 @@ import {
   FileText,
   Heart,
   Pill,
-  ShieldCheck,
   ShoppingCart,
 } from 'lucide-react';
 import { AlertBanner, Badge, Button, Card, PageLoader, Select } from '@/components/ui';
@@ -18,12 +17,15 @@ import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
 import { catalogApi } from '@/features/catalog/catalogApi';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
-import { normalizeApiError } from '@/lib/errorHandler';
+import {
+  useAddToCartMutation,
+  useCustomerNavCounts,
+  useToggleWishlistMutation,
+} from '@/features/storefront/useStorefrontSync';
 
 export function MedicineDetailPage() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { notify } = useNotifications();
   const { isAuthenticated, user } = useAuth();
   const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
@@ -38,11 +40,7 @@ export function MedicineDetailPage() {
     enabled: Boolean(slug),
   });
 
-  const wishlistQuery = useQuery({
-    queryKey: ['customer', 'wishlist'],
-    queryFn: storefrontApi.listWishlist,
-    enabled: isCustomer,
-  });
+  const { wishlistIds } = useCustomerNavCounts(isCustomer);
 
   const prescriptionsQuery = useQuery({
     queryKey: ['customer', 'prescriptions', 'detail-select'],
@@ -50,52 +48,8 @@ export function MedicineDetailPage() {
     enabled: isCustomer,
   });
 
-  const addToCartMutation = useMutation({
-    mutationFn: (payload: { medicineId: number; quantity: number; prescriptionId?: number }) =>
-      storefrontApi.addToCart(payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
-      notify({
-        variant: 'success',
-        title: 'Added to Cart',
-        message: 'Medicine added to your pharmacy cart.',
-      });
-    },
-    onError: (error) => {
-      notify({
-        variant: 'error',
-        title: 'Cannot Add Item',
-        message: normalizeApiError(error).message,
-      });
-    },
-  });
-
-  const wishlistMutation = useMutation({
-    mutationFn: async (medicineId: number) => {
-      const saved = (wishlistQuery.data ?? []).some((w) => w.medicine.id === medicineId);
-      if (saved) {
-        await storefrontApi.removeFromWishlist(medicineId);
-        return false;
-      }
-      await storefrontApi.addToWishlist(medicineId);
-      return true;
-    },
-    onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'wishlist'] });
-      notify({
-        variant: 'success',
-        title: saved ? 'Saved to Wishlist' : 'Removed from Wishlist',
-        message: saved ? 'Medicine saved for quick future ordering.' : 'Medicine removed from wishlist.',
-      });
-    },
-    onError: (error) => {
-      notify({
-        variant: 'error',
-        title: 'Wishlist Error',
-        message: normalizeApiError(error).message,
-      });
-    },
-  });
+  const addToCartMutation = useAddToCartMutation('Medicine added to your cart.');
+  const wishlistMutation = useToggleWishlistMutation();
 
   if (detailQuery.isLoading) {
     return <PageLoader message="Loading medicine details..." />;
@@ -125,7 +79,7 @@ export function MedicineDetailPage() {
     1,
     Math.min(med.availableQuantity || 0, med.maxUnitsPerOrder ?? (med.prescriptionRequired ? 30 : 50))
   );
-  const isWishlisted = (wishlistQuery.data ?? []).some((w) => w.medicine.id === med.id);
+  const isWishlisted = wishlistIds.has(med.id);
 
   const compatibleRxList = (prescriptionsQuery.data?.items ?? []).filter(
     (rx) =>
@@ -145,7 +99,7 @@ export function MedicineDetailPage() {
     }
 
     addToCartMutation.mutate({
-      medicineId: med.id,
+      medicine: med,
       quantity,
       prescriptionId: selectedRxId ? Number(selectedRxId) : undefined,
     });
@@ -241,10 +195,10 @@ export function MedicineDetailPage() {
               <AlertBanner
                 className="mt-4"
                 variant="warning"
-                title={med.classificationDisplayName || 'Valid Prescription Required'}
+                title={med.classificationDisplayName || 'Prescription Required'}
                 description={
                   med.classificationWarning ||
-                  'Dispatch of this medicine is blocked until authorized pharmacy personnel approve your prescription. No automatic substitution is performed.'
+                  'A valid prescription is required to order this medicine.'
                 }
               />
             )}
@@ -328,7 +282,7 @@ export function MedicineDetailPage() {
                     navigate(ROUTES.LOGIN);
                     return;
                   }
-                  wishlistMutation.mutate(med.id);
+                  wishlistMutation.mutate(med);
                 }}
                 leftIcon={
                   <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-[#b42318] text-[#b42318]' : ''}`} />
@@ -421,18 +375,14 @@ export function MedicineDetailPage() {
             )}
           </Card>
 
-          <div className="space-y-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft p-3.5 text-xs text-ink-secondary">
-            <p className="flex items-center gap-2 font-medium text-ink-primary">
-              <ShieldCheck className="h-4 w-4 text-brand-700 shrink-0" aria-hidden="true" />
-              <span>Batches allocate using First-Expiry-First-Out (FEFO) inventory control.</span>
-            </p>
-            {med.classificationWarning && (
+          {med.classificationWarning && (
+            <div className="rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft p-3.5 text-xs text-ink-secondary">
               <p className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-[#b54708] shrink-0" aria-hidden="true" />
                 <span>{med.classificationWarning}</span>
               </p>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

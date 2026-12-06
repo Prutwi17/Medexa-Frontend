@@ -141,9 +141,9 @@ export function AdminReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Operations &amp; Financial Reports</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Reports</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Generate platform reports across orders, sales, FEFO inventory batches, payouts, and delivery SLAs.
+            View and export reports for orders, sales, inventory, payouts, rider earnings, payments, and delivery performance.
           </p>
         </div>
         <Button
@@ -243,6 +243,14 @@ export function AdminReportsPage() {
           rowKey={(row) =>
             String(
               row.id ??
+                row.orderId ??
+                row.medicineId ??
+                row.batchId ??
+                row.payoutId ??
+                row.earningId ??
+                row.paymentId ??
+                row.pharmacyId ??
+                row.riderId ??
                 row.orderNumber ??
                 row.payoutReference ??
                 row.paymentReference ??

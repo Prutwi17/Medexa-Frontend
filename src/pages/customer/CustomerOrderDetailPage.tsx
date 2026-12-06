@@ -255,7 +255,7 @@ export function CustomerOrderDetailPage() {
                     </div>
                     {item.batchAllocationsSummary && (
                       <p className="mt-1 text-[11px] text-ink-muted">
-                        Batches allocated (FEFO): {item.batchAllocationsSummary}
+                        Batch: {item.batchAllocationsSummary}
                       </p>
                     )}
                   </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Eye, FileText, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
@@ -15,7 +15,6 @@ import {
   type TableColumn,
 } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
-import { resolveMediaUrl } from '@/config/env';
 import { catalogApi } from '@/features/catalog/catalogApi';
 import { useDebounce } from '@/hooks/useDebounce';
 import { normalizeApiError } from '@/lib/errorHandler';
@@ -26,12 +25,27 @@ type PharmacyTab = 'ALL' | VerificationStatus;
 export function AdminPharmaciesPage() {
   const queryClient = useQueryClient();
   const { notify } = useNotifications();
-  const [tab, setTab] = useState<PharmacyTab>('PENDING_VERIFICATION');
+  const [tab, setTab] = useState<PharmacyTab>('ALL');
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebounce(searchInput, 250);
 
   const [reviewPharmacy, setReviewPharmacy] = useState<PharmacyProfile | null>(null);
   const [decisionNotes, setDecisionNotes] = useState('');
+
+  const openLicenseDoc = async (documentUrl: string) => {
+    try {
+      const blob = await catalogApi.fetchProtectedFileBlob(documentUrl);
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      notify({
+        variant: 'error',
+        title: 'Unable to open license document',
+        message: normalizeApiError(err).message,
+      });
+    }
+  };
 
   const pharmaciesQuery = useQuery({
     queryKey: ['admin', 'pharmacies', tab, debouncedSearch],
@@ -180,11 +194,11 @@ export function AdminPharmaciesPage() {
         value={tab}
         onChange={setTab}
         options={[
+          { value: 'ALL', label: 'All Pharmacies' },
           { value: 'PENDING_VERIFICATION', label: 'Pending Review' },
           { value: 'APPROVED', label: 'Verified Active' },
           { value: 'SUSPENDED', label: 'Suspended' },
           { value: 'REJECTED', label: 'Rejected' },
-          { value: 'ALL', label: 'All Pharmacies' },
         ]}
       />
 
@@ -234,7 +248,6 @@ export function AdminPharmaciesPage() {
               <h2 className="text-sm font-semibold text-ink-primary">Submitted Drug Licenses</h2>
               <div className="mt-2 space-y-2.5">
                 {reviewPharmacy.licenses.map((lic) => {
-                  const docUrl = resolveMediaUrl(lic.documentUrl);
                   return (
                     <div key={lic.id} className="rounded-[var(--medexa-radius-md)] border border-border-subtle p-3.5 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -247,15 +260,17 @@ export function AdminPharmaciesPage() {
                         Authority: {lic.issuingAuthority} • Pharmacist: {lic.pharmacistName} ({lic.pharmacistRegistrationNumber})
                       </p>
                       <p className="mt-1 text-xs text-ink-secondary">Expiry Date: {lic.expiryDate}</p>
-                      {docUrl && (
-                        <a
-                          href={docUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-block text-xs font-semibold text-brand-700 hover:underline"
+                      {lic.documentUrl && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="mt-2"
+                          leftIcon={<FileText className="h-3.5 w-3.5" />}
+                          onClick={() => void openLicenseDoc(lic.documentUrl!)}
                         >
-                          Open Uploaded Licence Document →
-                        </a>
+                          Open Uploaded Licence Document
+                        </Button>
                       )}
                     </div>
                   );

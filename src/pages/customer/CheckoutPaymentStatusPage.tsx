@@ -57,8 +57,8 @@ export function CheckoutPaymentStatusPage() {
       void queryClient.invalidateQueries({ queryKey: ['customer', 'orders'] });
       notify({
         variant: updated.status === 'CAPTURED' ? 'success' : updated.status === 'FAILED' ? 'error' : 'info',
-        title: `Gateway Status: ${updated.status}`,
-        message: `Verified server-side with Razorpay (${updated.lastGatewayStatus || updated.status}).`,
+        title: `Payment Status: ${updated.status}`,
+        message: `Razorpay status: ${updated.lastGatewayStatus || updated.status}.`,
       });
     },
     onError: (err) => {
@@ -78,7 +78,7 @@ export function CheckoutPaymentStatusPage() {
   };
 
   if (sessionQuery.isLoading) {
-    return <PageLoader message="Checking server-verified payment status..." />;
+    return <PageLoader message="Checking payment status..." />;
   }
 
   if (sessionQuery.isError || !sessionQuery.data) {
@@ -133,20 +133,20 @@ export function CheckoutPaymentStatusPage() {
 
               <h1 className="mt-2 text-2xl font-bold text-ink-primary">
                 {isPaid
-                  ? 'Payment Verified & Confirmed'
+                  ? 'Payment Confirmed'
                   : isFailed
                     ? 'Payment Not Completed'
-                    : 'Payment Pending Server Verification'}
+                    : 'Payment Pending Verification'}
               </h1>
 
               <p className="mt-1 text-sm text-ink-secondary">
                 {isPaid
-                  ? `Razorpay capture verified server-side for checkout ${session.checkoutReference}. Invoices are ready below.`
+                  ? `Payment confirmed for checkout ${session.checkoutReference}. Invoices are ready below.`
                   : isFailed
                     ? session.failureReason ||
                       payment?.failureReason ||
-                      'Your payment failed, timed out, or was cancelled. Reserved inventory has been released.'
-                    : 'Orders are only finalized after backend signature or webhook capture verification completes.'}
+                      'Your payment failed, timed out, or was cancelled.'
+                    : 'Waiting for Razorpay payment confirmation.'}
               </p>
             </div>
           </div>

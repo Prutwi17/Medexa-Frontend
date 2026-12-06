@@ -20,10 +20,7 @@ export function PharmaciesPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Verified Partner Pharmacies</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Drug-license-verified pharmacies currently authorized to dispense orders on Medexa.
-          </p>
+          <h1 className="text-2xl font-bold text-ink-primary">Partner Pharmacies</h1>
         </div>
         <Badge variant="success" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
           License Verified Network

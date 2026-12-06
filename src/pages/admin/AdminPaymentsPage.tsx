@@ -29,7 +29,7 @@ type AdminTab = 'REFUNDS' | 'PAYMENTS' | 'WEBHOOKS';
 export function AdminPaymentsPage() {
   const queryClient = useQueryClient();
   const { notify } = useNotifications();
-  const [tab, setTab] = useState<AdminTab>('REFUNDS');
+  const [tab, setTab] = useState<AdminTab>('PAYMENTS');
   const [refundFilter, setRefundFilter] = useState<string>('REQUESTED');
   const [paymentFilter, setPaymentFilter] = useState<string>('');
   const [searchInput, setSearchInput] = useState('');
@@ -116,9 +116,9 @@ export function AdminPaymentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink-primary">Payments, Razorpay Webhooks &amp; Refunds</h1>
+        <h1 className="text-2xl font-bold text-ink-primary">Payments &amp; Refunds</h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          Execute idempotent Razorpay refunds, audit payment state machines, and inspect deduplicated webhook events.
+          Review captured payments, process refunds, and inspect payment webhooks.
         </p>
       </div>
 
@@ -127,8 +127,8 @@ export function AdminPaymentsPage() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'REFUNDS', label: 'Refund Processing' },
           { value: 'PAYMENTS', label: 'Payment Ledger' },
+          { value: 'REFUNDS', label: 'Refund Processing' },
           { value: 'WEBHOOKS', label: 'Razorpay Webhooks' },
         ]}
       />

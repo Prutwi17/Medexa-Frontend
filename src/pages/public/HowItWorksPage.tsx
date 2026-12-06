@@ -4,27 +4,27 @@ import { Card, CardDescription, CardTitle } from '@/components/ui';
 const STEPS = [
   {
     icon: ClipboardCheck,
-    title: '1. Search & Prescription Screening',
+    title: '1. Search & Add Medicines',
     description:
-      'Browse approved medicines from verified pharmacies. Upload a valid prescription whenever a medicine requires pharmacist verification.',
+      'Browse medicines from verified pharmacies and upload a prescription when required.',
   },
   {
     icon: CreditCard,
-    title: '2. Multi-Pharmacy Split Checkout',
+    title: '2. Quick Checkout',
     description:
-      'Medexa groups cart items by pharmacy, computes totals server-side, reserves batch stock, and collects a single Razorpay payment.',
+      'Select your delivery address, apply any coupon, and pay securely in one checkout.',
   },
   {
     icon: PackageCheck,
-    title: '3. Independent Pharmacy Fulfillment',
+    title: '3. Pharmacy Preparation',
     description:
-      'Each pharmacy prepares and packs its portion of the order after compliance checks and hands off to an assigned delivery rider.',
+      'The pharmacy verifies your order, packs your medicines, and assigns a delivery rider.',
   },
   {
     icon: CheckCircle2,
-    title: '4. OTP-Verified Doorstep Delivery',
+    title: '4. Doorstep Delivery',
     description:
-      'Track each pharmacy order independently and confirm delivery at your doorstep using your delivery OTP, then download your tax invoice.',
+      'Track your order live, share the delivery OTP at arrival, and download your invoice.',
   },
 ];
 
@@ -33,10 +33,6 @@ export function HowItWorksPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="max-w-2xl">
         <h1 className="text-2xl font-bold text-ink-primary sm:text-3xl">How Medexa Works</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Medexa enforces clinical dispensing rules and transparent pharmacy-to-patient delivery
-          from prescription verification to OTP handover.
-        </p>
       </div>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">

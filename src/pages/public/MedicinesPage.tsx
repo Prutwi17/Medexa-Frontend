@@ -1,21 +1,23 @@
 import { useState, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, FileCheck2, Filter, Pill, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { MedicineProductCard } from '@/components/storefront/MedicineProductCard';
 import {
   AlertBanner,
-  Badge,
   Button,
   Card,
   Input,
   Select,
 } from '@/components/ui';
-import { useNotifications } from '@/components/ui/NotificationContext';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth/AuthContext';
 import { catalogApi } from '@/features/catalog/catalogApi';
-import { storefrontApi } from '@/features/storefront/storefrontApi';
+import {
+  useAddToCartMutation,
+  useCustomerNavCounts,
+  useToggleWishlistMutation,
+} from '@/features/storefront/useStorefrontSync';
 import { useDebounce } from '@/hooks/useDebounce';
 import { normalizeApiError } from '@/lib/errorHandler';
 import type { PublicMedicine } from '@/types/catalog';
@@ -40,8 +42,6 @@ function MedicineCardSkeleton() {
 
 export function MedicinesPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { notify } = useNotifications();
   const { isAuthenticated, user } = useAuth();
   const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
 
@@ -70,11 +70,7 @@ export function MedicinesPage() {
     queryFn: catalogApi.listPublicBrands,
   });
 
-  const wishlistQuery = useQuery({
-    queryKey: ['customer', 'wishlist'],
-    queryFn: storefrontApi.listWishlist,
-    enabled: isCustomer,
-  });
+  const { wishlistIds } = useCustomerNavCounts(isCustomer);
 
   const medicinesQuery = useQuery({
     queryKey: [
@@ -99,41 +95,8 @@ export function MedicinesPage() {
       }),
   });
 
-  const addToCartMutation = useMutation({
-    mutationFn: (med: PublicMedicine) => storefrontApi.addToCart({ medicineId: med.id, quantity: 1 }),
-    onSuccess: (_cart, med) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
-      notify({ variant: 'success', title: 'Added to Cart', message: med.name });
-    },
-    onError: (err) => {
-      notify({ variant: 'error', title: 'Unable to Add', message: normalizeApiError(err).message });
-    },
-  });
-
-  const wishlistMutation = useMutation({
-    mutationFn: async (med: PublicMedicine) => {
-      const saved = wishlistIds.has(med.id);
-      if (saved) {
-        await storefrontApi.removeFromWishlist(med.id);
-        return { saved: false, name: med.name };
-      }
-      await storefrontApi.addToWishlist(med.id);
-      return { saved: true, name: med.name };
-    },
-    onSuccess: (res) => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'wishlist'] });
-      notify({
-        variant: 'success',
-        title: res.saved ? 'Saved to Wishlist' : 'Removed from Wishlist',
-        message: res.name,
-      });
-    },
-    onError: (err) => {
-      notify({ variant: 'error', title: 'Wishlist Update Failed', message: normalizeApiError(err).message });
-    },
-  });
-
-  const wishlistIds = new Set((wishlistQuery.data ?? []).map((entry) => entry.medicine.id));
+  const addToCartMutation = useAddToCartMutation();
+  const wishlistMutation = useToggleWishlistMutation();
 
   const syncParams = (nextPage = 0) => {
     const next = new URLSearchParams();
@@ -173,11 +136,7 @@ export function MedicinesPage() {
       navigate(ROUTES.LOGIN);
       return;
     }
-    if (med.prescriptionRequired) {
-      navigate(`/medicines/${med.slug}`);
-      return;
-    }
-    addToCartMutation.mutate(med);
+    addToCartMutation.mutate({ medicine: med, quantity: 1 });
   };
 
   const handleToggleWishlist = (med: PublicMedicine) => {
@@ -200,11 +159,7 @@ export function MedicinesPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
-          <Badge variant="brand">Verified Pharmacy Catalog</Badge>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-ink-primary">Medicine</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Browse approved OTC and prescription medicines stocked by licensed partner pharmacies.
-          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink-primary">Medicines</h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -473,7 +428,7 @@ export function MedicinesPage() {
                     onQuickAdd={handleQuickAdd}
                     onToggleWishlist={handleToggleWishlist}
                     wishlisted={wishlistIds.has(medicine.id)}
-                    busy={addToCartMutation.isPending || wishlistMutation.isPending}
+                    busy={addToCartMutation.isPending}
                   />
                 ))}
               </div>

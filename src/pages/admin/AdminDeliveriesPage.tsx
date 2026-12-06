@@ -121,7 +121,7 @@ export function AdminDeliveriesPage() {
   };
 
   if (deliveriesQuery.isLoading) {
-    return <PageLoader message="Loading delivery dispatch & exception telemetry..." />;
+    return <PageLoader message="Loading deliveries..." />;
   }
 
   const deliveries = deliveriesQuery.data?.items ?? [];
@@ -136,9 +136,9 @@ export function AdminDeliveriesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Delivery Dispatch &amp; Exception Monitoring</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Deliveries</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Monitor automated rider assignments, expire timed-out offers, recover delivery exceptions, and verify completed proofs.
+            Monitor rider assignments, assign drivers, and review completed delivery proofs.
           </p>
         </div>
         <Button

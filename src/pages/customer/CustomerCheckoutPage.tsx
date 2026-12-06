@@ -243,7 +243,7 @@ export function CustomerCheckoutPage() {
   };
 
   if (addressesQuery.isLoading || (!activeSession && previewQuery.isLoading)) {
-    return <PageLoader message="Validating multi-pharmacy pricing, prescriptions, and zones..." />;
+    return <PageLoader message="Loading checkout..." />;
   }
 
   const preview = previewQuery.data;
@@ -260,13 +260,13 @@ export function CustomerCheckoutPage() {
             <span>Back to Cart</span>
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-ink-primary">
-            {activeSession ? 'Payment Preparation' : 'Multi-Pharmacy Checkout'}
+            {activeSession ? 'Complete Payment' : 'Checkout'}
           </h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            {activeSession
-              ? 'Complete verified payment before your FEFO inventory reservation expires.'
-              : 'All subtotals, coupons, zone delivery fees, taxes, and split pharmacy orders are computed server-side.'}
-          </p>
+          {activeSession && (
+            <p className="mt-1 text-sm text-ink-secondary">
+              Complete payment before your reservation expires.
+            </p>
+          )}
         </div>
 
         <div className="min-w-52">
@@ -463,8 +463,8 @@ export function CustomerCheckoutPage() {
 
               <AlertBanner
                 variant="info"
-                title="FEFO Reservation Active"
-                description={`Complete payment before ${new Date(activeSession.expiresAt).toLocaleTimeString()} to prevent automatic stock release.`}
+                title="Items Reserved"
+                description={`Complete payment before ${new Date(activeSession.expiresAt).toLocaleTimeString()} to keep your reserved stock.`}
               />
 
               <div className="divide-y divide-border-subtle">

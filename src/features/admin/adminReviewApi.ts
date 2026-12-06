@@ -49,12 +49,20 @@ async function unwrapPagedReviews(
   };
 }
 
-export async function listPendingReviews(params?: { page?: number; size?: number }): Promise<PagedAdminReviews> {
+export async function listAdminReviews(params?: {
+  approved?: boolean;
+  page?: number;
+  size?: number;
+}): Promise<PagedAdminReviews> {
   return unwrapPagedReviews(
     apiClient.get<ApiResponse<Omit<AdminReviewRecord, 'status'>[]>>('/admin/reviews', {
-      params: { approved: false, ...params },
+      params,
     })
   );
+}
+
+export async function listPendingReviews(params?: { page?: number; size?: number }): Promise<PagedAdminReviews> {
+  return listAdminReviews({ approved: false, ...params });
 }
 
 export async function moderateReview(

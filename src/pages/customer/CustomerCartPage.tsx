@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Building2, FileWarning, MapPin, Minus, Plus, ShieldAlert, ShoppingBag, Trash2 } from 'lucide-react';
+import { Building2, FileWarning, MapPin, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { AlertBanner, Badge, Button, Card, PageLoader, Select } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import { resolveMediaUrl } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
+import { syncCartCache } from '@/features/storefront/useStorefrontSync';
 import { normalizeApiError } from '@/lib/errorHandler';
 
 export function CustomerCartPage() {
@@ -48,8 +49,8 @@ export function CustomerCartPage() {
         },
         activeAddressId
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
+    onSuccess: (updatedCart) => {
+      syncCartCache(queryClient, updatedCart);
     },
     onError: (err) => {
       notify({ variant: 'error', title: 'Cart Update Failed', message: normalizeApiError(err).message });
@@ -58,22 +59,22 @@ export function CustomerCartPage() {
 
   const removeMutation = useMutation({
     mutationFn: (cartItemId: number) => storefrontApi.removeCartItem(cartItemId, activeAddressId),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
+    onSuccess: (updatedCart) => {
+      syncCartCache(queryClient, updatedCart);
       notify({ variant: 'info', title: 'Item Removed', message: 'Updated your shopping cart.' });
     },
   });
 
   const clearMutation = useMutation({
     mutationFn: storefrontApi.clearCart,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
+    onSuccess: (updatedCart) => {
+      syncCartCache(queryClient, updatedCart);
       notify({ variant: 'info', title: 'Cart Cleared', message: 'All items removed from your cart.' });
     },
   });
 
   if (cartQuery.isLoading) {
-    return <PageLoader message="Calculating multi-pharmacy cart pricing and zone fees..." />;
+    return <PageLoader message="Loading cart..." />;
   }
 
   const cart = cartQuery.data;
@@ -84,10 +85,7 @@ export function CustomerCartPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-primary">Multi-Pharmacy Cart</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Items are grouped by dispensing pharmacy with server-validated stock, prescription compliance, and zone fees.
-          </p>
+          <h1 className="text-2xl font-bold text-ink-primary">Shopping Cart</h1>
         </div>
         {cart && cart.totalItemCount > 0 && (
           <Button
@@ -106,7 +104,7 @@ export function CustomerCartPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-64 flex-1">
             <Select
-              label="Delivery Address for Zone & Fee Calculation"
+              label="Delivery Address"
               value={activeAddressId ? String(activeAddressId) : ''}
               onChange={(e) => setSelectedAddressId(e.target.value ? Number(e.target.value) : undefined)}
               options={[
@@ -353,25 +351,17 @@ export function CustomerCartPage() {
 
               <Link to={ROUTES.CUSTOMER_CHECKOUT} className="block">
                 <Button fullWidth disabled={!cart.readyForCheckout}>
-                  Proceed to Multi-Pharmacy Checkout
+                  Proceed to Checkout
                 </Button>
               </Link>
 
               {!cart.readyForCheckout && cart.checkoutBlockers.length > 0 && (
                 <AlertBanner
                   variant="warning"
-                  title="Compliance Checks Remaining"
+                  title="Action Needed"
                   description={cart.checkoutBlockers[0]}
                 />
               )}
-
-              <div className="rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft p-3 text-xs text-ink-secondary flex items-start gap-2">
-                <ShieldAlert className="h-4 w-4 text-brand-700 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  Prescription items stay blocked until verified by an authorized dispensing pharmacist.
-                  Coupons and taxes are computed server-side at checkout.
-                </span>
-              </div>
             </Card>
           </div>
         </div>

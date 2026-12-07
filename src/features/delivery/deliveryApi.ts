@@ -103,6 +103,12 @@ export const deliveryApi = {
   listActiveDeliveries: () =>
     unwrapApiResponse(apiClient.get<ApiResponse<RiderDelivery[]>>('/rider/deliveries/active')),
 
+  listAvailablePickups: () =>
+    unwrapApiResponse(apiClient.get<ApiResponse<RiderDelivery[]>>('/rider/deliveries/available')),
+
+  claimDelivery: (deliveryId: number) =>
+    unwrapApiResponse(apiClient.post<ApiResponse<RiderDelivery>>(`/rider/deliveries/${deliveryId}/claim`)),
+
   listRiderDeliveryHistory: (params?: { status?: DeliveryStatus; page?: number; size?: number }) =>
     unwrapPagedList<RiderDelivery>(apiClient.get<ApiResponse<RiderDelivery[]>>('/rider/deliveries', { params })),
 

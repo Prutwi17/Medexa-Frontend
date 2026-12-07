@@ -80,8 +80,11 @@ export function PharmacyOrdersPage() {
       if (detailOrder?.id === updated.id) setDetailOrder(updated);
       notify({
         variant: 'success',
-        title: `Order ${updated.status}`,
-        message: `${updated.orderNumber} moved cleanly to ${updated.status}.`,
+        title: updated.status === 'READY_FOR_PICKUP' ? 'Ready for Rider Pickup' : `Order ${updated.status}`,
+        message:
+          updated.status === 'READY_FOR_PICKUP'
+            ? `${updated.orderNumber} is ready and dispatched to available delivery riders in your zone.`
+            : `${updated.orderNumber} updated to ${updated.status}.`,
       });
     },
     onError: (err) => {

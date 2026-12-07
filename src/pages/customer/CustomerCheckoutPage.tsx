@@ -58,10 +58,6 @@ export function CustomerCheckoutPage() {
       : `chk-${Date.now()}`
   );
 
-  // Gateway callback / manual verification inputs for environments without live popup
-  const [manualPaymentId, setManualPaymentId] = useState('');
-  const [manualSignature, setManualSignature] = useState('');
-
   const addressesQuery = useQuery({
     queryKey: ['customer', 'addresses'],
     queryFn: storefrontApi.listAddresses,
@@ -93,25 +89,22 @@ export function CustomerCheckoutPage() {
     },
     onSuccess: (session) => {
       setActiveSession(session);
-      notify({
-        variant: 'success',
-        title: 'Checkout Session Prepared',
-        message: `Batch inventory reserved under ${session.checkoutReference}.`,
-      });
+      void handleOpenRazorpay(session);
     },
     onError: (err) => {
       notify({
         variant: 'error',
-        title: 'Checkout Validation Failed',
+        title: 'Unable to Start Checkout',
         message: normalizeApiError(err).message,
       });
     },
   });
 
   const confirmPaymentMutation = useMutation({
-    mutationFn: (vars: { paymentId: string; orderId: string; signature: string }) => {
-      if (!activeSession) throw new Error('No active checkout session.');
-      return ordersApi.confirmPayment(activeSession.checkoutReference, {
+    mutationFn: (vars: { checkoutReference?: string; paymentId: string; orderId: string; signature: string }) => {
+      const ref = vars.checkoutReference ?? activeSession?.checkoutReference;
+      if (!ref) throw new Error('No active checkout session.');
+      return ordersApi.confirmPayment(ref, {
         razorpayPaymentId: vars.paymentId,
         razorpayOrderId: vars.orderId,
         razorpaySignature: vars.signature,
@@ -119,27 +112,28 @@ export function CustomerCheckoutPage() {
     },
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: ['customer', 'cart'] });
+      void queryClient.invalidateQueries({ queryKey: ['storefront'] });
       void queryClient.invalidateQueries({ queryKey: ['customer', 'orders'] });
       void queryClient.invalidateQueries({ queryKey: ['customer', 'payments'] });
       if (updated.status === 'PAID') {
         notify({
           variant: 'success',
-          title: 'Payment Verified & Orders Placed',
-          message: `Parent checkout ${updated.checkoutReference} placed ${updated.orders.length} pharmacy order(s).`,
+          title: 'Order Placed Successfully',
+          message: `${updated.orders.length} pharmacy order(s) confirmed under ${updated.checkoutReference}.`,
         });
         navigate(`/customer/checkout/confirmation/${updated.checkoutReference}`);
       } else if (updated.status === 'FAILED' || updated.status === 'CANCELLED' || updated.status === 'EXPIRED') {
         notify({
           variant: 'error',
-          title: `Payment ${updated.status}`,
-          message: updated.failureReason || 'Payment did not complete; reserved inventory has been released.',
+          title: 'Payment Not Completed',
+          message: updated.failureReason || 'Payment was not completed.',
         });
         navigate(`/customer/checkout/status/${updated.checkoutReference}?outcome=failed`);
       } else {
         notify({
           variant: 'info',
-          title: 'Payment Pending Capture Verification',
-          message: 'Payment authorization received. Tracking backend capture confirmation...',
+          title: 'Confirming Payment',
+          message: 'Please wait while your payment status updates.',
         });
         navigate(`/customer/checkout/status/${updated.checkoutReference}?outcome=pending`);
       }
@@ -174,39 +168,41 @@ export function CustomerCheckoutPage() {
     setAppliedCoupon(couponInput.trim().toUpperCase());
   };
 
-  const handleOpenRazorpay = async () => {
-    if (!activeSession) return;
+  const handleOpenRazorpay = async (sessionOverride?: CheckoutSession) => {
+    const targetSession = sessionOverride ?? activeSession;
+    if (!targetSession) return;
     const loaded = await loadRazorpayScript();
-    if (!loaded || !window.Razorpay || !activeSession.razorpayKeyId) {
+    if (!loaded || !window.Razorpay || !targetSession.razorpayKeyId) {
       notify({
-        variant: 'warning',
-        title: 'Razorpay SDK Unavailable',
-        message: 'Check network access or complete verification below with your gateway signature.',
+        variant: 'error',
+        title: 'Payment Window Could Not Open',
+        message: 'Check your internet connection and click Pay Now to retry.',
       });
       return;
     }
 
     const rzp = new window.Razorpay({
-      key: activeSession.razorpayKeyId,
-      amount: activeSession.amountInPaise,
-      currency: activeSession.currency,
-      name: 'Medexa Healthcare Marketplace',
-      description: `Multi-Pharmacy Order ${activeSession.checkoutReference}`,
-      order_id: activeSession.razorpayOrderId,
+      key: targetSession.razorpayKeyId,
+      amount: targetSession.amountInPaise,
+      currency: targetSession.currency,
+      name: 'Medexa',
+      description: `Order ${targetSession.checkoutReference}`,
+      order_id: targetSession.razorpayOrderId,
       handler: (response: {
         razorpay_payment_id: string;
         razorpay_order_id: string;
         razorpay_signature: string;
       }) => {
         confirmPaymentMutation.mutate({
+          checkoutReference: targetSession.checkoutReference,
           paymentId: response.razorpay_payment_id,
           orderId: response.razorpay_order_id,
           signature: response.razorpay_signature,
         });
       },
       prefill: {
-        name: activeSession.deliveryRecipientName,
-        contact: activeSession.deliveryPhone,
+        name: targetSession.deliveryRecipientName,
+        contact: targetSession.deliveryPhone,
       },
       theme: {
         color: '#0b6e4f',
@@ -216,7 +212,7 @@ export function CustomerCheckoutPage() {
           notify({
             variant: 'info',
             title: 'Payment Window Closed',
-            message: 'Checking or waiting on payment status. Your inventory reservation remains active briefly.',
+            message: 'Click Pay Now anytime before your reservation expires.',
           });
         },
       },
@@ -226,7 +222,7 @@ export function CustomerCheckoutPage() {
       const desc = failureResp.error?.description || 'Payment failed in Razorpay Checkout';
       const failedPayId = failureResp.error?.metadata?.payment_id;
       void paymentsApi
-        .reportCheckoutFailure(activeSession.checkoutReference, {
+        .reportCheckoutFailure(targetSession.checkoutReference, {
           razorpayPaymentId: failedPayId,
           errorCode: code,
           errorDescription: desc,
@@ -236,7 +232,7 @@ export function CustomerCheckoutPage() {
         .finally(() => {
           void queryClient.invalidateQueries({ queryKey: ['customer', 'payments'] });
           void queryClient.invalidateQueries({ queryKey: ['customer', 'orders'] });
-          navigate(`/customer/checkout/status/${activeSession.checkoutReference}?outcome=failed`);
+          navigate(`/customer/checkout/status/${targetSession.checkoutReference}?outcome=failed`);
         });
     });
     rzp.open();
@@ -271,11 +267,11 @@ export function CustomerCheckoutPage() {
 
         <div className="min-w-52">
           <label htmlFor="checkout-progress" className="block text-xs font-semibold text-ink-secondary mb-1">
-            {activeSession ? 'Step 2 of 3: Payment Verification' : 'Step 1 of 3: Address & Review'}
+            {activeSession ? 'Step 2 of 2: Complete Payment' : 'Step 1 of 2: Address & Review'}
           </label>
           <progress
             id="checkout-progress"
-            max={3}
+            max={2}
             value={activeSession ? 2 : 1}
             className="medexa-progress w-full h-2.5"
           />
@@ -318,10 +314,10 @@ export function CustomerCheckoutPage() {
               )}
             </Card>
 
-            {/* Split Pharmacy Breakdowns */}
+            {/* Pharmacies & Order Summary */}
             <Card className="space-y-4">
               <h2 className="text-base font-bold text-ink-primary">
-                2. Child Orders by Dispensing Pharmacy ({preview.pharmacyBreakdowns.length})
+                2. Order Summary by Pharmacy ({preview.pharmacyBreakdowns.length})
               </h2>
 
               <div className="space-y-3">
@@ -379,7 +375,7 @@ export function CustomerCheckoutPage() {
           {/* Right Summary & Coupon */}
           <div className="lg:col-span-4 space-y-4">
             <Card className="space-y-4">
-              <h2 className="text-base font-bold text-ink-primary">3. Coupon &amp; Server Total</h2>
+              <h2 className="text-base font-bold text-ink-primary">3. Coupon &amp; Bill Details</h2>
 
               <form onSubmit={handleApplyCoupon} className="flex gap-2">
                 <div className="flex-1">
@@ -437,14 +433,14 @@ export function CustomerCheckoutPage() {
                 onClick={() => createSessionMutation.mutate()}
                 leftIcon={<ShieldCheck className="h-4 w-4" />}
               >
-                Reserve Stock &amp; Prepare Payment
+                Proceed to Pay ₹{preview.grandTotal.toFixed(2)}
               </Button>
             </Card>
           </div>
         </div>
       )}
 
-      {/* Step 2: Active Reserved Checkout Payment Screen */}
+      {/* Step 2: Payment */}
       {activeSession && (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
@@ -455,7 +451,7 @@ export function CustomerCheckoutPage() {
                     {activeSession.checkoutReference}
                   </span>
                   <h2 className="text-lg font-bold text-ink-primary">
-                    Stock Reserved Across {activeSession.orders.length} Child Order(s)
+                    Order Summary ({activeSession.orders.length} {activeSession.orders.length === 1 ? 'Pharmacy' : 'Pharmacies'})
                   </h2>
                 </div>
                 <Badge variant="warning">{activeSession.status}</Badge>
@@ -463,8 +459,8 @@ export function CustomerCheckoutPage() {
 
               <AlertBanner
                 variant="info"
-                title="Items Reserved"
-                description={`Complete payment before ${new Date(activeSession.expiresAt).toLocaleTimeString()} to keep your reserved stock.`}
+                title="Almost Done"
+                description={`Complete your payment before ${new Date(activeSession.expiresAt).toLocaleTimeString()} to confirm this order.`}
               />
 
               <div className="divide-y divide-border-subtle">
@@ -475,7 +471,7 @@ export function CustomerCheckoutPage() {
                         {child.orderNumber} — {child.pharmacyName}
                       </p>
                       <p className="text-xs text-ink-secondary">
-                        {child.items.length} line item(s) • Delivery Fee ₹{child.deliveryFee.toFixed(2)} • Tax ₹
+                        {child.items.length} item(s) • Delivery ₹{child.deliveryFee.toFixed(2)} • Tax ₹
                         {child.taxAmount.toFixed(2)}
                       </p>
                     </div>
@@ -486,48 +482,11 @@ export function CustomerCheckoutPage() {
                 ))}
               </div>
             </Card>
-
-            <Card className="space-y-4">
-              <h3 className="text-sm font-bold text-ink-primary">Gateway Callback / Signature Verification</h3>
-              <p className="text-xs text-ink-secondary">
-                Pay via Razorpay Checkout below, or submit a signed Razorpay payment verification payload for{' '}
-                <code className="font-mono">{activeSession.razorpayOrderId}</code>.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Input
-                  label="Razorpay Payment ID"
-                  value={manualPaymentId}
-                  onChange={(e) => setManualPaymentId(e.target.value)}
-                  placeholder="pay_..."
-                />
-                <Input
-                  label="HMAC-SHA256 Signature"
-                  value={manualSignature}
-                  onChange={(e) => setManualSignature(e.target.value)}
-                  placeholder="hex signature"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!manualPaymentId || !manualSignature}
-                loading={confirmPaymentMutation.isPending}
-                onClick={() =>
-                  confirmPaymentMutation.mutate({
-                    paymentId: manualPaymentId.trim(),
-                    orderId: activeSession.razorpayOrderId ?? '',
-                    signature: manualSignature.trim(),
-                  })
-                }
-              >
-                Verify Signature &amp; Confirm Orders
-              </Button>
-            </Card>
           </div>
 
           <div className="lg:col-span-5">
             <Card className="space-y-4">
-              <h2 className="text-base font-bold text-ink-primary">Payable Amount</h2>
+              <h2 className="text-base font-bold text-ink-primary">Amount to Pay</h2>
               <p className="text-3xl font-bold text-ink-primary tabular-nums">
                 ₹{activeSession.grandTotal.toFixed(2)}
               </p>
@@ -544,16 +503,7 @@ export function CustomerCheckoutPage() {
                 loading={confirmPaymentMutation.isPending}
                 leftIcon={<CreditCard className="h-4 w-4" />}
               >
-                Pay ₹{activeSession.grandTotal.toFixed(2)} with Razorpay
-              </Button>
-
-              <Button
-                type="button"
-                fullWidth
-                variant="outline"
-                onClick={() => navigate(`/customer/checkout/status/${activeSession.checkoutReference}`)}
-              >
-                Check Backend Payment Status
+                Pay ₹{activeSession.grandTotal.toFixed(2)} Now
               </Button>
 
               <Button
@@ -564,12 +514,12 @@ export function CustomerCheckoutPage() {
                 onClick={() => cancelSessionMutation.mutate()}
                 leftIcon={<AlertTriangle className="h-4 w-4" />}
               >
-                Cancel Checkout &amp; Release Stock
+                Cancel Order
               </Button>
 
               <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <CheckCircle2 className="h-4 w-4 text-brand-700 shrink-0" aria-hidden="true" />
-                <span>Idempotent payment verification guarantees stock is never deducted twice.</span>
+                <span>100% secure payment powered by Razorpay.</span>
               </div>
             </Card>
           </div>

@@ -96,11 +96,12 @@ export function CheckoutPaymentStatusPage() {
 
   const isPaid = session.status === 'PAID' || payment?.status === 'CAPTURED';
   const isFailed =
-    session.status === 'FAILED' ||
-    session.status === 'EXPIRED' ||
-    session.status === 'CANCELLED' ||
-    payment?.status === 'FAILED' ||
-    outcomeHint === 'failed';
+    !isPaid &&
+    (session.status === 'FAILED' ||
+      session.status === 'EXPIRED' ||
+      session.status === 'CANCELLED' ||
+      payment?.status === 'FAILED' ||
+      outcomeHint === 'failed');
 
   return (
     <div className="max-w-3xl space-y-6">

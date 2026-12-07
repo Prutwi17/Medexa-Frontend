@@ -1,71 +1,196 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { PortalLayout } from '@/components/layout/PortalLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { PageLoader } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
-import { AdminAuditLogsPage } from '@/pages/admin/AdminAuditLogsPage';
-import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
-import { AdminCouponsPage } from '@/pages/admin/AdminCouponsPage';
-import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
-import { AdminDeliveriesPage } from '@/pages/admin/AdminDeliveriesPage';
-import { AdminMedicinesPage } from '@/pages/admin/AdminMedicinesPage';
-import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
-import { AdminPaymentsPage } from '@/pages/admin/AdminPaymentsPage';
-import { AdminPayoutsPage } from '@/pages/admin/AdminPayoutsPage';
-import { AdminPharmaciesPage } from '@/pages/admin/AdminPharmaciesPage';
-import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
-import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
-import { AdminRidersPage } from '@/pages/admin/AdminRidersPage';
-import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
-import { AdminLoginPage } from '@/pages/auth/AdminLoginPage';
-import { CustomerLoginPage } from '@/pages/auth/CustomerLoginPage';
-import { CustomerRegisterPage } from '@/pages/auth/CustomerRegisterPage';
-import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
-import { PendingApprovalPage } from '@/pages/auth/PendingApprovalPage';
-import { PharmacyRegisterPage } from '@/pages/auth/PharmacyRegisterPage';
-import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
-import { RiderRegisterPage } from '@/pages/auth/RiderRegisterPage';
-import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage';
-import { NotFoundPage, UnauthorizedPage } from '@/pages/errors/ErrorPages';
-import { CustomerAddressesPage } from '@/pages/customer/CustomerAddressesPage';
-import { CustomerCartPage } from '@/pages/customer/CustomerCartPage';
-import { CustomerCheckoutPage } from '@/pages/customer/CustomerCheckoutPage';
-import { CustomerDashboardPage } from '@/pages/customer/CustomerDashboardPage';
-import { CustomerOrderDetailPage } from '@/pages/customer/CustomerOrderDetailPage';
-import { CustomerOrdersPage } from '@/pages/customer/CustomerOrdersPage';
-import { CustomerPaymentsPage } from '@/pages/customer/CustomerPaymentsPage';
-import { CustomerPrescriptionsPage } from '@/pages/customer/CustomerPrescriptionsPage';
-import { CustomerProfilePage } from '@/pages/customer/CustomerProfilePage';
-import { CustomerReviewsPage } from '@/pages/customer/CustomerReviewsPage';
-import { CustomerWishlistPage } from '@/pages/customer/CustomerWishlistPage';
-import { CheckoutPaymentStatusPage } from '@/pages/customer/CheckoutPaymentStatusPage';
-import { OrderConfirmationPage } from '@/pages/customer/OrderConfirmationPage';
-import { PharmacyDashboardPage } from '@/pages/pharmacy/PharmacyDashboardPage';
-import { PharmacyInventoryPage } from '@/pages/pharmacy/PharmacyInventoryPage';
-import { PharmacyMedicinesPage } from '@/pages/pharmacy/PharmacyMedicinesPage';
-import { PharmacyOrdersPage } from '@/pages/pharmacy/PharmacyOrdersPage';
-import { PharmacyPayoutsPage } from '@/pages/pharmacy/PharmacyPayoutsPage';
-import { PharmacyPrescriptionsPage } from '@/pages/pharmacy/PharmacyPrescriptionsPage';
-import { PharmacyProfilePage } from '@/pages/pharmacy/PharmacyProfilePage';
-import { RiderAssignmentsPage } from '@/pages/rider/RiderAssignmentsPage';
-import { RiderDashboardPage } from '@/pages/rider/RiderDashboardPage';
-import { RiderDeliveryDetailPage } from '@/pages/rider/RiderDeliveryDetailPage';
-import { RiderEarningsPage } from '@/pages/rider/RiderEarningsPage';
-import { RiderProfilePage } from '@/pages/rider/RiderProfilePage';
-import { AboutPage } from '@/pages/public/AboutPage';
-import { ContactPage } from '@/pages/public/ContactPage';
-import { HelpFaqPage } from '@/pages/public/HelpFaqPage';
-import { HomePage } from '@/pages/public/HomePage';
-import { HowItWorksPage } from '@/pages/public/HowItWorksPage';
-import { MedicineDetailPage } from '@/pages/public/MedicineDetailPage';
-import { MedicinesPage } from '@/pages/public/MedicinesPage';
-import { PharmaciesPage } from '@/pages/public/PharmaciesPage';
-import { PrivacyPolicyPage } from '@/pages/public/PrivacyPolicyPage';
-import { TermsPage } from '@/pages/public/TermsPage';
 import { GuestOnlyRoute, ProtectedRoute } from '@/routes/ProtectedRoute';
+
+const AdminAuditLogsPage = lazy(() =>
+  import('@/pages/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage }))
+);
+const AdminCategoriesPage = lazy(() =>
+  import('@/pages/admin/AdminCategoriesPage').then((m) => ({ default: m.AdminCategoriesPage }))
+);
+const AdminCouponsPage = lazy(() =>
+  import('@/pages/admin/AdminCouponsPage').then((m) => ({ default: m.AdminCouponsPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminDeliveriesPage = lazy(() =>
+  import('@/pages/admin/AdminDeliveriesPage').then((m) => ({ default: m.AdminDeliveriesPage }))
+);
+const AdminMedicinesPage = lazy(() =>
+  import('@/pages/admin/AdminMedicinesPage').then((m) => ({ default: m.AdminMedicinesPage }))
+);
+const AdminOrdersPage = lazy(() =>
+  import('@/pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage }))
+);
+const AdminPaymentsPage = lazy(() =>
+  import('@/pages/admin/AdminPaymentsPage').then((m) => ({ default: m.AdminPaymentsPage }))
+);
+const AdminPayoutsPage = lazy(() =>
+  import('@/pages/admin/AdminPayoutsPage').then((m) => ({ default: m.AdminPayoutsPage }))
+);
+const AdminPharmaciesPage = lazy(() =>
+  import('@/pages/admin/AdminPharmaciesPage').then((m) => ({ default: m.AdminPharmaciesPage }))
+);
+const AdminReportsPage = lazy(() =>
+  import('@/pages/admin/AdminReportsPage').then((m) => ({ default: m.AdminReportsPage }))
+);
+const AdminReviewsPage = lazy(() =>
+  import('@/pages/admin/AdminReviewsPage').then((m) => ({ default: m.AdminReviewsPage }))
+);
+const AdminRidersPage = lazy(() =>
+  import('@/pages/admin/AdminRidersPage').then((m) => ({ default: m.AdminRidersPage }))
+);
+const AdminSettingsPage = lazy(() =>
+  import('@/pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
+);
+const AdminLoginPage = lazy(() =>
+  import('@/pages/auth/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
+const CustomerLoginPage = lazy(() =>
+  import('@/pages/auth/CustomerLoginPage').then((m) => ({ default: m.CustomerLoginPage }))
+);
+const CustomerRegisterPage = lazy(() =>
+  import('@/pages/auth/CustomerRegisterPage').then((m) => ({ default: m.CustomerRegisterPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const PendingApprovalPage = lazy(() =>
+  import('@/pages/auth/PendingApprovalPage').then((m) => ({ default: m.PendingApprovalPage }))
+);
+const PharmacyRegisterPage = lazy(() =>
+  import('@/pages/auth/PharmacyRegisterPage').then((m) => ({ default: m.PharmacyRegisterPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
+const RiderRegisterPage = lazy(() =>
+  import('@/pages/auth/RiderRegisterPage').then((m) => ({ default: m.RiderRegisterPage }))
+);
+const VerifyEmailPage = lazy(() =>
+  import('@/pages/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('@/pages/errors/ErrorPages').then((m) => ({ default: m.NotFoundPage }))
+);
+const UnauthorizedPage = lazy(() =>
+  import('@/pages/errors/ErrorPages').then((m) => ({ default: m.UnauthorizedPage }))
+);
+const CustomerAddressesPage = lazy(() =>
+  import('@/pages/customer/CustomerAddressesPage').then((m) => ({ default: m.CustomerAddressesPage }))
+);
+const CustomerCartPage = lazy(() =>
+  import('@/pages/customer/CustomerCartPage').then((m) => ({ default: m.CustomerCartPage }))
+);
+const CustomerCheckoutPage = lazy(() =>
+  import('@/pages/customer/CustomerCheckoutPage').then((m) => ({ default: m.CustomerCheckoutPage }))
+);
+const CustomerDashboardPage = lazy(() =>
+  import('@/pages/customer/CustomerDashboardPage').then((m) => ({ default: m.CustomerDashboardPage }))
+);
+const CustomerOrderDetailPage = lazy(() =>
+  import('@/pages/customer/CustomerOrderDetailPage').then((m) => ({ default: m.CustomerOrderDetailPage }))
+);
+const CustomerOrdersPage = lazy(() =>
+  import('@/pages/customer/CustomerOrdersPage').then((m) => ({ default: m.CustomerOrdersPage }))
+);
+const CustomerPaymentsPage = lazy(() =>
+  import('@/pages/customer/CustomerPaymentsPage').then((m) => ({ default: m.CustomerPaymentsPage }))
+);
+const CustomerPrescriptionsPage = lazy(() =>
+  import('@/pages/customer/CustomerPrescriptionsPage').then((m) => ({ default: m.CustomerPrescriptionsPage }))
+);
+const CustomerProfilePage = lazy(() =>
+  import('@/pages/customer/CustomerProfilePage').then((m) => ({ default: m.CustomerProfilePage }))
+);
+const CustomerReviewsPage = lazy(() =>
+  import('@/pages/customer/CustomerReviewsPage').then((m) => ({ default: m.CustomerReviewsPage }))
+);
+const CustomerWishlistPage = lazy(() =>
+  import('@/pages/customer/CustomerWishlistPage').then((m) => ({ default: m.CustomerWishlistPage }))
+);
+const CheckoutPaymentStatusPage = lazy(() =>
+  import('@/pages/customer/CheckoutPaymentStatusPage').then((m) => ({ default: m.CheckoutPaymentStatusPage }))
+);
+const OrderConfirmationPage = lazy(() =>
+  import('@/pages/customer/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage }))
+);
+const PharmacyDashboardPage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyDashboardPage').then((m) => ({ default: m.PharmacyDashboardPage }))
+);
+const PharmacyInventoryPage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyInventoryPage').then((m) => ({ default: m.PharmacyInventoryPage }))
+);
+const PharmacyMedicinesPage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyMedicinesPage').then((m) => ({ default: m.PharmacyMedicinesPage }))
+);
+const PharmacyOrdersPage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyOrdersPage').then((m) => ({ default: m.PharmacyOrdersPage }))
+);
+const PharmacyPayoutsPage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyPayoutsPage').then((m) => ({ default: m.PharmacyPayoutsPage }))
+);
+const PharmacyPrescriptionsPage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyPrescriptionsPage').then((m) => ({ default: m.PharmacyPrescriptionsPage }))
+);
+const PharmacyProfilePage = lazy(() =>
+  import('@/pages/pharmacy/PharmacyProfilePage').then((m) => ({ default: m.PharmacyProfilePage }))
+);
+const RiderAssignmentsPage = lazy(() =>
+  import('@/pages/rider/RiderAssignmentsPage').then((m) => ({ default: m.RiderAssignmentsPage }))
+);
+const RiderDashboardPage = lazy(() =>
+  import('@/pages/rider/RiderDashboardPage').then((m) => ({ default: m.RiderDashboardPage }))
+);
+const RiderDeliveryDetailPage = lazy(() =>
+  import('@/pages/rider/RiderDeliveryDetailPage').then((m) => ({ default: m.RiderDeliveryDetailPage }))
+);
+const RiderEarningsPage = lazy(() =>
+  import('@/pages/rider/RiderEarningsPage').then((m) => ({ default: m.RiderEarningsPage }))
+);
+const RiderProfilePage = lazy(() =>
+  import('@/pages/rider/RiderProfilePage').then((m) => ({ default: m.RiderProfilePage }))
+);
+const AboutPage = lazy(() =>
+  import('@/pages/public/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('@/pages/public/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const HelpFaqPage = lazy(() =>
+  import('@/pages/public/HelpFaqPage').then((m) => ({ default: m.HelpFaqPage }))
+);
+const HomePage = lazy(() =>
+  import('@/pages/public/HomePage').then((m) => ({ default: m.HomePage }))
+);
+const HowItWorksPage = lazy(() =>
+  import('@/pages/public/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
+);
+const MedicineDetailPage = lazy(() =>
+  import('@/pages/public/MedicineDetailPage').then((m) => ({ default: m.MedicineDetailPage }))
+);
+const MedicinesPage = lazy(() =>
+  import('@/pages/public/MedicinesPage').then((m) => ({ default: m.MedicinesPage }))
+);
+const PharmaciesPage = lazy(() =>
+  import('@/pages/public/PharmaciesPage').then((m) => ({ default: m.PharmaciesPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('@/pages/public/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsPage = lazy(() =>
+  import('@/pages/public/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
 
 export function AppRouter() {
   return (
-    <Routes>
+    <Suspense fallback={<PageLoader message="Loading Medexa..." />}>
+      <Routes>
       {/* 1. Public & Authentication Route Group */}
       <Route element={<PublicLayout />}>
         <Route path={ROUTES.HOME} element={<HomePage />} />
@@ -174,5 +299,6 @@ export function AppRouter() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

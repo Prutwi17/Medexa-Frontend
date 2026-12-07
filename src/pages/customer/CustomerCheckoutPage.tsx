@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -43,20 +43,24 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
+function nextIdempotencyKey() {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? `chk-${crypto.randomUUID()}`
+    : `chk-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export function CustomerCheckoutPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const { notify } = useNotifications();
+  const initialAddressId = (location.state as { addressId?: number } | null)?.addressId;
 
-  const [selectedAddressId, setSelectedAddressId] = useState<number | undefined>(undefined);
+  const [selectedAddressId, setSelectedAddressId] = useState<number | undefined>(initialAddressId);
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const [activeSession, setActiveSession] = useState<CheckoutSession | null>(null);
-  const [idempotencyKey] = useState(() =>
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? `chk-${crypto.randomUUID()}`
-      : `chk-${Date.now()}`
-  );
+  const [idempotencyKey, setIdempotencyKey] = useState(nextIdempotencyKey);
 
   const addressesQuery = useQuery({
     queryKey: ['customer', 'addresses'],
@@ -154,12 +158,20 @@ export function CustomerCheckoutPage() {
     },
     onSuccess: () => {
       setActiveSession(null);
+      setIdempotencyKey(nextIdempotencyKey());
       notify({
         variant: 'info',
         title: 'Checkout Cancelled',
         message: 'Reserved batch inventory has been released back to pharmacies.',
       });
       void queryClient.invalidateQueries({ queryKey: ['customer', 'checkout', 'preview'] });
+    },
+    onError: (err) => {
+      notify({
+        variant: 'error',
+        title: 'Unable to Cancel Checkout',
+        message: normalizeApiError(err).message,
+      });
     },
   });
 

@@ -22,6 +22,7 @@ export interface AdminReviewRecord {
 
 export interface ModerateReviewPayload {
   approved: boolean;
+  notes?: string;
 }
 
 export interface PagedAdminReviews {
@@ -72,6 +73,7 @@ export async function moderateReview(
   const raw = await unwrapApiResponse(
     apiClient.put<ApiResponse<Omit<AdminReviewRecord, 'status'>>>(`/admin/reviews/${reviewId}/moderate`, {
       approved: payload.approved,
+      ...(payload.notes ? { notes: payload.notes } : {}),
     })
   );
   return mapReview(raw);

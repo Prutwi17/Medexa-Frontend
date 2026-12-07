@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
+import { useAuth } from '@/features/auth/AuthContext';
 
 export function NotFoundPage() {
   return (
@@ -25,6 +26,9 @@ export function NotFoundPage() {
 }
 
 export function UnauthorizedPage() {
+  const navigate = useNavigate();
+  const { isAuthenticated, logout } = useAuth();
+
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center">
       <Card elevated padding="lg">
@@ -33,13 +37,23 @@ export function UnauthorizedPage() {
         <p className="mt-2 text-sm text-ink-secondary">
           Your current role does not have permission to open this Medexa workspace.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to={ROUTES.HOME}>
             <Button variant="primary">Go to Marketplace</Button>
           </Link>
-          <Link to={ROUTES.LOGIN}>
-            <Button variant="outline">Sign In</Button>
-          </Link>
+          {isAuthenticated ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void logout().then(() => navigate(ROUTES.LOGIN, { replace: true }))}
+            >
+              Sign Out &amp; Switch Account
+            </Button>
+          ) : (
+            <Link to={ROUTES.LOGIN}>
+              <Button variant="outline">Sign In</Button>
+            </Link>
+          )}
         </div>
       </Card>
     </div>

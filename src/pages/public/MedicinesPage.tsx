@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, FileCheck2, Filter, Pill, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
@@ -49,7 +49,7 @@ export function MedicinesPage() {
   const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '');
   const [categoryId, setCategoryId] = useState(searchParams.get('categoryId') ?? '');
   const [brand, setBrand] = useState(searchParams.get('brand') ?? '');
-  const [pharmacyId] = useState(searchParams.get('pharmacyId') ?? '');
+  const [pharmacyId, setPharmacyId] = useState(searchParams.get('pharmacyId') ?? '');
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') ?? '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') ?? '');
   const [rxFilter, setRxFilter] = useState(searchParams.get('rx') ?? 'ALL');
@@ -57,6 +57,20 @@ export function MedicinesPage() {
   const [sort, setSort] = useState(searchParams.get('sort') ?? 'createdAt,desc');
   const [page, setPage] = useState(Number(searchParams.get('page') ?? '0') || 0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // Sync URL query parameters when navigating from header search or external links while already on /medicines
+  useEffect(() => {
+    setSearchInput(searchParams.get('q') ?? '');
+    setCategoryId(searchParams.get('categoryId') ?? '');
+    setBrand(searchParams.get('brand') ?? '');
+    setPharmacyId(searchParams.get('pharmacyId') ?? '');
+    setMinPrice(searchParams.get('minPrice') ?? '');
+    setMaxPrice(searchParams.get('maxPrice') ?? '');
+    setRxFilter(searchParams.get('rx') ?? 'ALL');
+    setInStockOnly(searchParams.get('inStock') === 'true');
+    setSort(searchParams.get('sort') ?? 'createdAt,desc');
+    setPage(Number(searchParams.get('page') ?? '0') || 0);
+  }, [searchParams]);
 
   const debouncedSearch = useDebounce(searchInput, 250);
 
@@ -103,6 +117,7 @@ export function MedicinesPage() {
     if (searchInput.trim()) next.set('q', searchInput.trim());
     if (categoryId) next.set('categoryId', categoryId);
     if (brand) next.set('brand', brand);
+    if (pharmacyId) next.set('pharmacyId', pharmacyId);
     if (minPrice) next.set('minPrice', minPrice);
     if (maxPrice) next.set('maxPrice', maxPrice);
     if (rxFilter !== 'ALL') next.set('rx', rxFilter);
@@ -122,6 +137,7 @@ export function MedicinesPage() {
     setSearchInput('');
     setCategoryId('');
     setBrand('');
+    setPharmacyId('');
     setMinPrice('');
     setMaxPrice('');
     setRxFilter('ALL');
@@ -152,7 +168,7 @@ export function MedicinesPage() {
   const categories = categoriesQuery.data ?? [];
   const brands = brandsQuery.data ?? [];
   const hasActiveFilters = Boolean(
-    searchInput.trim() || categoryId || brand || minPrice || maxPrice || rxFilter !== 'ALL' || inStockOnly
+    searchInput.trim() || categoryId || brand || pharmacyId || minPrice || maxPrice || rxFilter !== 'ALL' || inStockOnly
   );
 
   return (

@@ -94,6 +94,7 @@ export function AdminReviewsPage() {
     try {
       await moderateReview(rejectTarget.id, {
         approved: false,
+        notes: rejectNotes.trim() || undefined,
       });
       notify({
         variant: 'info',

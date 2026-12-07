@@ -55,6 +55,12 @@ export function RiderDashboardPage() {
     refetchInterval: 8000,
   });
 
+  const availableQuery = useQuery({
+    queryKey: ['rider', 'deliveries', 'available'],
+    queryFn: deliveryApi.listAvailablePickups,
+    refetchInterval: 8000,
+  });
+
   const earningsQuery = useQuery({
     queryKey: ['rider', 'earnings'],
     queryFn: () => deliveryApi.getRiderEarnings({ size: 5 }),
@@ -100,6 +106,21 @@ export function RiderDashboardPage() {
     },
     onError: (err) => {
       notify({ variant: 'error', title: 'Decision Failed', message: normalizeApiError(err).message });
+    },
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: (deliveryId: number) => deliveryApi.claimDelivery(deliveryId),
+    onSuccess: (updated) => {
+      invalidateAll();
+      notify({
+        variant: 'success',
+        title: 'Pickup Claimed',
+        message: `${updated.deliveryReference} claimed. Collect order ${updated.orderNumber} from ${updated.pharmacyName}.`,
+      });
+    },
+    onError: (err) => {
+      notify({ variant: 'error', title: 'Unable to Claim Pickup', message: normalizeApiError(err).message });
     },
   });
 
@@ -224,6 +245,7 @@ export function RiderDashboardPage() {
 
   const profile = profileQuery.data;
   const activeDeliveries = activeQuery.data ?? [];
+  const availablePickups = availableQuery.data ?? [];
   const earnings = earningsQuery.data;
 
   if (!profile) {
@@ -515,6 +537,63 @@ export function RiderDashboardPage() {
                     </Button>
                   )}
                 </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Open Pharmacy Pickups Available to Claim */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-ink-primary">
+            Open Pharmacy Pickups ({availablePickups.length})
+          </h2>
+          {!isOnline && availablePickups.length > 0 && (
+            <Badge variant="warning">Go ONLINE above to claim a pickup</Badge>
+          )}
+        </div>
+
+        {availablePickups.length === 0 ? (
+          <Card className="text-sm text-ink-secondary">
+            No unassigned pickups waiting in your active zones right now. Orders appear here as soon as a pharmacy marks an order ready for pickup.
+          </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {availablePickups.map((d) => (
+              <Card key={d.id} className="space-y-3 border-brand-200">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border-subtle pb-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-ink-primary">{d.deliveryReference}</span>
+                      <Badge variant="warning">Ready for Pickup</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-secondary">
+                      Order {d.orderNumber} • Est. {d.distanceKm} km • Payout ₹{d.estimatedEarning.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 text-xs">
+                  <p className="text-ink-primary">
+                    <span className="font-semibold">Pickup:</span> {d.pharmacyName} ({d.pharmacyCity} - {d.pharmacyPostalCode})
+                  </p>
+                  <p className="text-ink-secondary">
+                    <span className="font-semibold">Drop PIN:</span> {d.customerCity} - {d.customerPostalCode}
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  fullWidth
+                  disabled={!isOnline}
+                  loading={claimMutation.isPending}
+                  onClick={() => claimMutation.mutate(d.id)}
+                  leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                >
+                  {isOnline ? 'Claim & Accept Pickup' : 'Go Online to Claim'}
+                </Button>
               </Card>
             ))}
           </div>

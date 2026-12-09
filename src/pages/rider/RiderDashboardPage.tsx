@@ -49,16 +49,22 @@ export function RiderDashboardPage() {
     queryFn: deliveryApi.getRiderProfile,
   });
 
+  const profile = profileQuery.data;
+  const pollActive = profile?.verificationStatus === 'APPROVED';
+  const pollAvailable =
+    profile?.verificationStatus === 'APPROVED' &&
+    (profile?.availabilityStatus === 'ONLINE' || profile?.availabilityStatus === 'ON_DELIVERY');
+
   const activeQuery = useQuery({
     queryKey: ['rider', 'deliveries', 'active'],
     queryFn: deliveryApi.listActiveDeliveries,
-    refetchInterval: 8000,
+    refetchInterval: pollActive ? 8000 : false,
   });
 
   const availableQuery = useQuery({
     queryKey: ['rider', 'deliveries', 'available'],
     queryFn: deliveryApi.listAvailablePickups,
-    refetchInterval: 8000,
+    refetchInterval: pollAvailable ? 8000 : false,
   });
 
   const earningsQuery = useQuery({
@@ -243,7 +249,6 @@ export function RiderDashboardPage() {
     return <PageLoader message="Loading your rider dispatch dashboard..." />;
   }
 
-  const profile = profileQuery.data;
   const activeDeliveries = activeQuery.data ?? [];
   const availablePickups = availableQuery.data ?? [];
   const earnings = earningsQuery.data;
@@ -509,6 +514,7 @@ export function RiderDashboardPage() {
                             className="sr-only"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
+                              e.target.value = '';
                               if (file) uploadProofMutation.mutate({ deliveryId: d.id, file });
                             }}
                           />

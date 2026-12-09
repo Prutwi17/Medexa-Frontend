@@ -1,10 +1,13 @@
-import { Clock, ShieldCheck } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Clock, LogOut, ShieldCheck } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertBanner, Badge, Button, Card } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
+import { useAuth } from '@/features/auth/AuthContext';
 
 export function PendingApprovalPage() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, logout } = useAuth();
   const state = location.state as { role?: string; email?: string } | null;
   const isPharmacy = state?.role === 'PHARMACY';
   const isRider = state?.role === 'RIDER';
@@ -62,11 +65,23 @@ export function PendingApprovalPage() {
         />
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to={ROUTES.LOGIN} className="flex-1">
-            <Button variant="primary" fullWidth>
-              Return to Sign In
+          {isAuthenticated ? (
+            <Button
+              type="button"
+              variant="primary"
+              className="flex-1"
+              leftIcon={<LogOut className="h-4 w-4" />}
+              onClick={() => void logout().then(() => navigate(ROUTES.LOGIN, { replace: true }))}
+            >
+              Sign Out &amp; Switch Account
             </Button>
-          </Link>
+          ) : (
+            <Link to={ROUTES.LOGIN} className="flex-1">
+              <Button variant="primary" fullWidth>
+                Return to Sign In
+              </Button>
+            </Link>
+          )}
           <Link to={ROUTES.HOME} className="flex-1">
             <Button variant="outline" fullWidth>
               Back to Marketplace

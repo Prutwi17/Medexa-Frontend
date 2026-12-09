@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import { storefrontApi } from '@/features/storefront/storefrontApi';
@@ -74,12 +75,18 @@ export function useAddToCartMutation(customMessage?: string) {
 export function useToggleWishlistMutation() {
   const queryClient = useQueryClient();
   const { notify } = useNotifications();
+  const desiredSavedByMedicine = useRef<Map<number, boolean>>(new Map());
 
   return useMutation({
     mutationFn: async (medicine: PublicMedicine) => {
-      const current = queryClient.getQueryData<WishlistEntry[]>(WISHLIST_QUERY_KEY) ?? [];
-      const wasSaved = current.some((entry) => entry.medicine.id === medicine.id);
-      if (wasSaved) {
+      const intendedSave = desiredSavedByMedicine.current.get(medicine.id);
+      const shouldSave =
+        intendedSave !== undefined
+          ? intendedSave
+          : !(queryClient.getQueryData<WishlistEntry[]>(WISHLIST_QUERY_KEY) ?? []).some(
+              (entry) => entry.medicine.id === medicine.id
+            );
+      if (!shouldSave) {
         await storefrontApi.removeFromWishlist(medicine.id);
         return { saved: false as const, medicine, entry: null };
       }
@@ -90,6 +97,7 @@ export function useToggleWishlistMutation() {
       await queryClient.cancelQueries({ queryKey: WISHLIST_QUERY_KEY });
       const previous = queryClient.getQueryData<WishlistEntry[]>(WISHLIST_QUERY_KEY) ?? [];
       const wasSaved = previous.some((entry) => entry.medicine.id === medicine.id);
+      desiredSavedByMedicine.current.set(medicine.id, !wasSaved);
 
       const next: WishlistEntry[] = wasSaved
         ? previous.filter((entry) => entry.medicine.id !== medicine.id)
@@ -128,7 +136,8 @@ export function useToggleWishlistMutation() {
         message: result.medicine.name,
       });
     },
-    onSettled: () => {
+    onSettled: (_data, _error, medicine) => {
+      desiredSavedByMedicine.current.delete(medicine.id);
       void queryClient.invalidateQueries({ queryKey: WISHLIST_QUERY_KEY });
     },
   });

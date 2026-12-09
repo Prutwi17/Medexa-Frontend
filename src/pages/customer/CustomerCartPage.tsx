@@ -63,6 +63,9 @@ export function CustomerCartPage() {
       syncCartCache(queryClient, updatedCart);
       notify({ variant: 'info', title: 'Item Removed', message: 'Updated your shopping cart.' });
     },
+    onError: (err) => {
+      notify({ variant: 'error', title: 'Remove Failed', message: normalizeApiError(err).message });
+    },
   });
 
   const clearMutation = useMutation({
@@ -70,6 +73,9 @@ export function CustomerCartPage() {
     onSuccess: (updatedCart) => {
       syncCartCache(queryClient, updatedCart);
       notify({ variant: 'info', title: 'Cart Cleared', message: 'All items removed from your cart.' });
+    },
+    onError: (err) => {
+      notify({ variant: 'error', title: 'Clear Cart Failed', message: normalizeApiError(err).message });
     },
   });
 
@@ -349,7 +355,7 @@ export function CustomerCartPage() {
                 </div>
               </dl>
 
-              <Link to={ROUTES.CUSTOMER_CHECKOUT} className="block">
+              <Link to={ROUTES.CUSTOMER_CHECKOUT} state={{ addressId: activeAddressId }} className="block">
                 <Button fullWidth disabled={!cart.readyForCheckout}>
                   Proceed to Checkout
                 </Button>

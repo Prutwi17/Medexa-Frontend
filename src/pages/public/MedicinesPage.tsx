@@ -105,7 +105,7 @@ export function MedicinesPage() {
           rxFilter === 'RX' ? true : rxFilter === 'OTC' ? false : undefined,
         sort,
         page,
-        size: 16,
+        size: 100,
       }),
   });
 

@@ -1,13 +1,33 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { Building2, CheckCircle2, CreditCard, Download, Package } from 'lucide-react';
+import { Building2, CheckCircle2, CreditCard, Download, KeyRound, Package } from 'lucide-react';
 import { AlertBanner, Badge, Button, Card, PageLoader } from '@/components/ui';
 import { useNotifications } from '@/components/ui/NotificationContext';
 import { ROUTES } from '@/config/routes';
+import { deliveryApi } from '@/features/delivery/deliveryApi';
 import { ordersApi } from '@/features/orders/ordersApi';
 import { paymentsApi } from '@/features/payments/paymentsApi';
 import { normalizeApiError } from '@/lib/errorHandler';
+
+function OrderReceiptCodeRow({ orderId }: { orderId: number }) {
+  const { data } = useQuery({
+    queryKey: ['customer', 'orders', orderId, 'tracking'],
+    queryFn: () => deliveryApi.getCustomerTracking(orderId),
+  });
+
+  if (!data?.deliveryOtp) return null;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--medexa-radius-sm)] border border-brand-200 bg-brand-50/70 px-3 py-2">
+      <div className="flex items-center gap-2 text-xs text-ink-primary">
+        <KeyRound className="h-3.5 w-3.5 text-brand-700 shrink-0" aria-hidden="true" />
+        <span>Delivery Code (share with rider at delivery):</span>
+      </div>
+      <span className="font-mono text-base font-bold tracking-widest text-brand-800">{data.deliveryOtp}</span>
+    </div>
+  );
+}
 
 export function OrderConfirmationPage() {
   const { checkoutReference = '' } = useParams();
@@ -59,8 +79,8 @@ export function OrderConfirmationPage() {
                 Orders Confirmed ({session.checkoutReference})
               </h1>
               <p className="mt-1 text-sm text-ink-secondary">
-                Payment reference <span className="font-mono">{session.paymentReference}</span> verified.
-                Your purchase has been split into {session.orders.length} independent pharmacy order(s).
+                Payment reference <span className="font-mono">{session.paymentReference}</span> verified.{' '}
+                {session.orders.length} order(s) placed.
               </p>
             </div>
           </div>
@@ -101,6 +121,8 @@ export function OrderConfirmationPage() {
                 </li>
               ))}
             </ul>
+
+            <OrderReceiptCodeRow orderId={order.id} />
 
             <div className="flex flex-wrap justify-end gap-2 pt-1">
               <Button

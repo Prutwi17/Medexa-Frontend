@@ -109,6 +109,9 @@ export const deliveryApi = {
   claimDelivery: (deliveryId: number) =>
     unwrapApiResponse(apiClient.post<ApiResponse<RiderDelivery>>(`/rider/deliveries/${deliveryId}/claim`)),
 
+  declineOpenPickup: (deliveryId: number) =>
+    unwrapApiResponse(apiClient.post<ApiResponse<void>>(`/rider/deliveries/${deliveryId}/decline`)),
+
   listRiderDeliveryHistory: (params?: { status?: DeliveryStatus; page?: number; size?: number }) =>
     unwrapPagedList<RiderDelivery>(apiClient.get<ApiResponse<RiderDelivery[]>>('/rider/deliveries', { params })),
 

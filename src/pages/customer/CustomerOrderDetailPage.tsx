@@ -319,19 +319,21 @@ export function CustomerOrderDetailPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-bold text-ink-primary text-sm">
                       <KeyRound className="h-4 w-4 text-brand-700" aria-hidden="true" />
-                      <span>Doorstep Delivery OTP Instructions</span>
+                      <span>Delivery Code</span>
                     </div>
-                    {trackingQuery.data.deliveryStatus === 'OUT_FOR_DELIVERY' && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        loading={regenerateOtpMutation.isPending}
-                        onClick={() => regenerateOtpMutation.mutate()}
-                      >
-                        Generate Fresh OTP
-                      </Button>
-                    )}
+                    {!trackingQuery.data.deliveryOtp &&
+                      trackingQuery.data.deliveryStatus !== 'DELIVERED' &&
+                      trackingQuery.data.deliveryStatus !== 'FAILED' && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          loading={regenerateOtpMutation.isPending}
+                          onClick={() => regenerateOtpMutation.mutate()}
+                        >
+                          Generate New Code
+                        </Button>
+                      )}
                   </div>
 
                   <p className="text-ink-secondary">{trackingQuery.data.otpInstructions}</p>

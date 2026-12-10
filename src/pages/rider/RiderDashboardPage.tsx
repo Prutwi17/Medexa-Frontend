@@ -121,12 +121,27 @@ export function RiderDashboardPage() {
       invalidateAll();
       notify({
         variant: 'success',
-        title: 'Pickup Claimed',
-        message: `${updated.deliveryReference} claimed. Collect order ${updated.orderNumber} from ${updated.pharmacyName}.`,
+        title: 'Order Accepted',
+        message: `${updated.orderNumber} assigned to you. Pick up from ${updated.pharmacyName}.`,
       });
     },
     onError: (err) => {
-      notify({ variant: 'error', title: 'Unable to Claim Pickup', message: normalizeApiError(err).message });
+      notify({ variant: 'error', title: 'Could Not Accept Order', message: normalizeApiError(err).message });
+    },
+  });
+
+  const declineOpenMutation = useMutation({
+    mutationFn: (deliveryId: number) => deliveryApi.declineOpenPickup(deliveryId),
+    onSuccess: () => {
+      invalidateAll();
+      notify({
+        variant: 'info',
+        title: 'Order Cancelled',
+        message: 'Removed from your queue. Other riders can still accept it.',
+      });
+    },
+    onError: (err) => {
+      notify({ variant: 'error', title: 'Cancel Failed', message: normalizeApiError(err).message });
     },
   });
 
@@ -152,11 +167,11 @@ export function RiderDashboardPage() {
       notify({
         variant: 'success',
         title: 'Out For Delivery',
-        message: `Customer OTP generated for ${updated.orderNumber}.`,
+        message: `Ask customer for their 6-digit code when handing over ${updated.orderNumber}.`,
       });
     },
     onError: (err) => {
-      notify({ variant: 'error', title: 'Dispatch Update Failed', message: normalizeApiError(err).message });
+      notify({ variant: 'error', title: 'Status Update Failed', message: normalizeApiError(err).message });
     },
   });
 
@@ -265,6 +280,7 @@ export function RiderDashboardPage() {
 
   const isApproved = profile.verificationStatus === 'APPROVED';
   const isOnline = profile.availabilityStatus === 'ONLINE' || profile.availabilityStatus === 'ON_DELIVERY';
+  const hasActiveDelivery = activeDeliveries.length > 0;
 
   const handleOtpSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -499,7 +515,7 @@ export function RiderDashboardPage() {
                         onClick={() => outForDeliveryMutation.mutate(d.id)}
                         leftIcon={<Truck className="h-4 w-4" />}
                       >
-                        Start Out For Delivery (Generate OTP)
+                        Start Delivery
                       </Button>
                     )}
 
@@ -507,7 +523,7 @@ export function RiderDashboardPage() {
                       <>
                         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--medexa-radius-sm)] border border-border-subtle px-3 py-1.5 text-xs font-semibold text-ink-primary hover:bg-surface-soft">
                           <Camera className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-                          <span>{d.hasDeliveryProof ? 'Proof Attached ✓' : 'Upload Proof Photo'}</span>
+                          <span>{d.hasDeliveryProof ? 'Proof Attached ✓' : 'Upload Photo'}</span>
                           <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
@@ -525,7 +541,7 @@ export function RiderDashboardPage() {
                           onClick={() => setOtpTarget(d)}
                           leftIcon={<CheckCircle2 className="h-4 w-4" />}
                         >
-                          Verify Customer OTP &amp; Complete
+                          Enter Code &amp; Complete Delivery
                         </Button>
                       </>
                     )}
@@ -549,20 +565,23 @@ export function RiderDashboardPage() {
         )}
       </div>
 
-      {/* Open Pharmacy Pickups Available to Claim */}
+      {/* Available Orders */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-ink-primary">
-            Open Pharmacy Pickups ({availablePickups.length})
+            Available Orders ({availablePickups.length})
           </h2>
           {!isOnline && availablePickups.length > 0 && (
-            <Badge variant="warning">Go ONLINE above to claim a pickup</Badge>
+            <Badge variant="warning">Go online to accept orders</Badge>
+          )}
+          {isOnline && hasActiveDelivery && availablePickups.length > 0 && (
+            <Badge variant="warning">Finish your active delivery to accept another</Badge>
           )}
         </div>
 
         {availablePickups.length === 0 ? (
           <Card className="text-sm text-ink-secondary">
-            No unassigned pickups waiting in your active zones right now. Orders appear here as soon as a pharmacy marks an order ready for pickup.
+            No open orders in your zones right now. Orders appear here once the pharmacy marks them ready for pickup.
           </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -589,17 +608,29 @@ export function RiderDashboardPage() {
                   </p>
                 </div>
 
-                <Button
-                  type="button"
-                  size="sm"
-                  fullWidth
-                  disabled={!isOnline}
-                  loading={claimMutation.isPending}
-                  onClick={() => claimMutation.mutate(d.id)}
-                  leftIcon={<CheckCircle2 className="h-4 w-4" />}
-                >
-                  {isOnline ? 'Claim & Accept Pickup' : 'Go Online to Claim'}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="flex-1"
+                    disabled={!isOnline || hasActiveDelivery}
+                    loading={claimMutation.isPending}
+                    onClick={() => claimMutation.mutate(d.id)}
+                    leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                  >
+                    {!isOnline ? 'Go Online' : hasActiveDelivery ? 'Active Delivery In Progress' : 'Accept'}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={declineOpenMutation.isPending}
+                    onClick={() => declineOpenMutation.mutate(d.id)}
+                    leftIcon={<XCircle className="h-4 w-4" />}
+                  >
+                    Cancel
+                  </Button>
+                </div>
               </Card>
             ))}
           </div>
@@ -639,7 +670,7 @@ export function RiderDashboardPage() {
         open={Boolean(otpTarget)}
         onClose={() => setOtpTarget(null)}
         title={otpTarget ? `Complete Delivery ${otpTarget.orderNumber}` : 'Complete Delivery'}
-        description="Ask the customer for the 6-digit OTP visible on their Medexa Order Tracking screen."
+        description="Enter the 6-digit code shown on the customer's order receipt."
       >
         <form onSubmit={handleOtpSubmit} className="space-y-4">
           {otpTarget && (
@@ -654,7 +685,7 @@ export function RiderDashboardPage() {
             </div>
           )}
           <Input
-            label="6-Digit Customer OTP"
+            label="6-Digit Delivery Code"
             required
             value={otpInput}
             onChange={(e) => setOtpInput(e.target.value)}

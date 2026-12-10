@@ -56,7 +56,7 @@ export function RiderDeliveryDetailPage() {
     mutationFn: () => deliveryApi.markOutForDelivery(id),
     onSuccess: () => {
       invalidate();
-      notify({ variant: 'success', title: 'Out For Delivery', message: 'Customer OTP active now.' });
+      notify({ variant: 'success', title: 'Out For Delivery', message: 'Ask customer for their 6-digit code at delivery.' });
     },
     onError: (err) => notify({ variant: 'error', title: 'Error', message: normalizeApiError(err).message }),
   });
@@ -243,11 +243,11 @@ export function RiderDeliveryDetailPage() {
                 </label>
 
                 <Input
-                  label="Customer 6-Digit Delivery OTP"
+                  label="Customer 6-Digit Delivery Code"
                   required
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  placeholder="Enter OTP from customer"
+                  placeholder="Enter 6-digit code from customer"
                 />
                 <Input
                   label="Confirmed Recipient Name"
@@ -262,7 +262,7 @@ export function RiderDeliveryDetailPage() {
                   onChange={(e) => setNotes(e.target.value)}
                 />
                 <Button type="submit" fullWidth loading={completeMutation.isPending}>
-                  Verify OTP &amp; Mark Delivered
+                  Verify Code &amp; Mark Delivered
                 </Button>
               </form>
             )}

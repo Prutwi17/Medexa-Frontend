@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Headset,
@@ -9,7 +9,6 @@ import {
   Menu,
   Package,
   Pill,
-  Search,
   ShoppingBag,
   Store,
   User,
@@ -26,18 +25,10 @@ import { getDashboardRouteForRole } from '@/types/auth';
 
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [headerSearch, setHeaderSearch] = useState('');
   const { isAuthenticated, user, logout } = useAuth();
   const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
   const { cartCount, wishlistCount } = useCustomerNavCounts(isCustomer);
   const navigate = useNavigate();
-
-  const handleHeaderSearch = (e: FormEvent) => {
-    e.preventDefault();
-    const q = headerSearch.trim();
-    setMobileMenuOpen(false);
-    navigate(q ? `${ROUTES.MEDICINES}?q=${encodeURIComponent(q)}` : ROUTES.MEDICINES);
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -89,20 +80,6 @@ export function PublicLayout() {
               );
             })}
           </nav>
-
-          <form onSubmit={handleHeaderSearch} className="hidden lg:flex flex-1 max-w-[220px] items-center">
-            <div className="relative w-full">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
-              <input
-                type="search"
-                value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                placeholder="Search medicines..."
-                aria-label="Search medicines"
-                className="h-9 w-full rounded-full border border-border-subtle bg-surface-soft ps-9 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
-              />
-            </div>
-          </form>
 
           <div className="hidden md:flex items-center gap-2 shrink-0">
             {isCustomer && (
@@ -212,19 +189,6 @@ export function PublicLayout() {
             aria-label="Mobile Primary"
             className="border-t border-border-subtle bg-surface-canvas px-4 py-4 md:hidden"
           >
-            <form onSubmit={handleHeaderSearch} className="mb-3">
-              <div className="relative w-full">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={headerSearch}
-                  onChange={(e) => setHeaderSearch(e.target.value)}
-                  placeholder="Search medicines..."
-                  aria-label="Search medicines"
-                  className="h-10 w-full rounded-full border border-border-subtle bg-surface-soft ps-9 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
-                />
-              </div>
-            </form>
             <ul className="flex flex-col gap-1">
               {PUBLIC_NAV_ITEMS.map((item) => (
                 <li key={item.to}>

@@ -103,11 +103,11 @@ export function HomePage() {
   return (
     <div>
       {/* Full-Viewport Horizontal Hero Banner */}
-      <section className="relative flex items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8] sm:min-h-[calc(100dvh-3.75rem)]">
+      <section className="relative flex items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8] sm:min-h-[min(calc(100dvh-3.75rem),43rem)] lg:min-h-[min(calc(100dvh-3.75rem),54rem)]">
         {/* Background Layer (z-0): Decorative Mint Circle, Bottom Wave & + Medical Crosses */}
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute right-[6%] top-1/2 z-0 -translate-y-1/2 h-[380px] w-[380px] rounded-full bg-[#c5ebd9]/80 lg:right-[8%] lg:h-[470px] lg:w-[470px]"
+          className="hidden sm:block pointer-events-none absolute right-[4%] top-1/2 z-0 -translate-y-1/2 h-[350px] w-[350px] rounded-full bg-[#c5ebd9]/80 lg:right-[8%] lg:h-[470px] lg:w-[470px]"
         />
         <svg
           aria-hidden="true"
@@ -132,18 +132,18 @@ export function HomePage() {
         <img
           src="/images/hero-doctor.png?v=2"
           alt="Medexa healthcare doctor holding a digital prescription tablet"
-          className="hidden sm:block pointer-events-none absolute bottom-0 right-[2%] z-10 h-[92%] max-h-[610px] w-auto object-contain object-bottom lg:right-[6%]"
+          className="hidden sm:block pointer-events-none absolute bottom-0 right-[2%] z-10 h-[88%] max-h-[500px] w-auto object-contain object-bottom lg:right-[6%] lg:h-[92%] lg:max-h-[610px]"
         />
 
         {/* Foreground Content Layer (z-20) */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-14">
-          <div className="max-w-xl">
-            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-5xl lg:text-[2.75rem] lg:leading-[1.15]">
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-12 lg:pt-20 lg:pb-14">
+          <div className="max-w-xl sm:max-w-[30rem] md:max-w-[33rem] lg:max-w-xl">
+            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-[2.25rem] md:text-[2.5rem] lg:text-[2.75rem] lg:leading-[1.15]">
               Your trusted
-              <span className="mt-1.5 block text-4xl font-extrabold text-[#046c4e] sm:text-6xl lg:text-[3.65rem] lg:leading-[1.08]">
+              <span className="mt-1.5 block text-4xl font-extrabold text-[#046c4e] sm:text-[2.85rem] md:text-[3.25rem] lg:text-[3.65rem] lg:leading-[1.08]">
                 online pharmacy
               </span>
-              <span className="mt-2 block text-xl font-bold text-ink-primary sm:text-3xl lg:text-[2.05rem] lg:leading-[1.2]">
+              <span className="mt-2 block text-xl font-bold text-ink-primary sm:text-[1.5rem] md:text-[1.75rem] lg:text-[2.05rem] lg:leading-[1.2]">
                 for genuine medicines &amp; wellness care.
               </span>
             </h1>
@@ -266,10 +266,10 @@ export function HomePage() {
             )}
 
             {/* Compact Bottom-Left Trust Highlights */}
-            <div className="mt-7 flex flex-wrap items-center gap-5 sm:gap-7">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-6 w-6 fill-[#046c4e] text-white shrink-0" aria-hidden="true" />
-                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+            <div className="mt-6 grid grid-cols-3 items-center gap-2 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-7">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 fill-[#046c4e] text-white shrink-0" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-medium leading-tight text-[#046c4e]">
                   Genuine
                   <br />
                   Medicines
@@ -278,9 +278,9 @@ export function HomePage() {
 
               <div aria-hidden="true" className="hidden sm:block h-7 w-px bg-[#046c4e]/20" />
 
-              <div className="flex items-center gap-2.5">
-                <Truck className="h-6 w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
-                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <Truck className="h-5 w-5 sm:h-6 sm:w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-medium leading-tight text-[#046c4e]">
                   Fast &amp; Reliable
                   <br />
                   Delivery
@@ -289,9 +289,9 @@ export function HomePage() {
 
               <div aria-hidden="true" className="hidden sm:block h-7 w-px bg-[#046c4e]/20" />
 
-              <div className="flex items-center gap-2.5">
-                <Headset className="h-6 w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
-                <span className="text-xs font-medium leading-tight text-[#046c4e]">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <Headset className="h-5 w-5 sm:h-6 sm:w-6 text-[#046c4e] shrink-0" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-medium leading-tight text-[#046c4e]">
                   24/7 Customer
                   <br />
                   Support

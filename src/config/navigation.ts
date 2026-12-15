@@ -20,6 +20,7 @@ import {
   Tag,
   Truck,
   UserCheck,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { ROUTES } from '@/config/routes';
@@ -63,6 +64,7 @@ export const PORTAL_NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   ],
   ADMIN: [
     { label: 'Operations', to: ROUTES.ADMIN_DASHBOARD, icon: LayoutDashboard },
+    { label: 'Users', to: ROUTES.ADMIN_USERS, icon: Users },
     { label: 'Pharmacies', to: ROUTES.ADMIN_PHARMACIES, icon: Building2 },
     { label: 'Riders & KYC', to: ROUTES.ADMIN_RIDERS, icon: UserCheck },
     { label: 'Deliveries', to: ROUTES.ADMIN_DELIVERIES, icon: Truck },

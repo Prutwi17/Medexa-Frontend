@@ -48,6 +48,9 @@ const AdminRidersPage = lazy(() =>
 const AdminSettingsPage = lazy(() =>
   import('@/pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
 );
+const AdminUsersPage = lazy(() =>
+  import('@/pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
+);
 const AdminLoginPage = lazy(() =>
   import('@/pages/auth/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
 );
@@ -282,7 +285,7 @@ export function AppRouter() {
           <Route path="deliveries" element={<AdminDeliveriesPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="medicines" element={<AdminMedicinesPage />} />
-          <Route path="users" element={<Navigate to={ROUTES.ADMIN_RIDERS} replace />} />
+          <Route path="users" element={<AdminUsersPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="payouts" element={<AdminPayoutsPage />} />

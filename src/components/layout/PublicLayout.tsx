@@ -46,7 +46,7 @@ export function PublicLayout() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-canvas text-ink-primary">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-surface-canvas text-ink-primary">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -175,20 +175,34 @@ export function PublicLayout() {
             )}
           </div>
 
-          <button
-            type="button"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="public-mobile-nav"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-primary md:hidden cursor-pointer"
-          >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              to={ROUTES.CUSTOMER_CART}
+              aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ''}`}
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-primary hover:bg-surface-soft"
+            >
+              <ShoppingBag className="h-4.5 w-4.5 text-brand-700" aria-hidden="true" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#046c4e] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="public-mobile-nav"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-primary cursor-pointer"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
@@ -198,6 +212,19 @@ export function PublicLayout() {
             aria-label="Mobile Primary"
             className="border-t border-border-subtle bg-surface-canvas px-4 py-4 md:hidden"
           >
+            <form onSubmit={handleHeaderSearch} className="mb-3">
+              <div className="relative w-full">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={headerSearch}
+                  onChange={(e) => setHeaderSearch(e.target.value)}
+                  placeholder="Search medicines..."
+                  aria-label="Search medicines"
+                  className="h-10 w-full rounded-full border border-border-subtle bg-surface-soft ps-9 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+            </form>
             <ul className="flex flex-col gap-1">
               {PUBLIC_NAV_ITEMS.map((item) => (
                 <li key={item.to}>
@@ -218,7 +245,7 @@ export function PublicLayout() {
             </ul>
             <div className="mt-4 flex flex-col gap-2 border-t border-border-subtle pt-4">
               {isCustomer && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                   <Link
                     to={ROUTES.CUSTOMER_WISHLIST}
                     onClick={() => setMobileMenuOpen(false)}

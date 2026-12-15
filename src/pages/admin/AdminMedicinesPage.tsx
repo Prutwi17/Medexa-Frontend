@@ -416,7 +416,7 @@ export function AdminMedicinesPage() {
               emptyMessage="No pharmacy inventory records found."
             />
             {inventoryQuery.data?.pagination && inventoryQuery.data.pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <span className="text-xs text-ink-secondary">
                   Page {inventoryQuery.data.pagination.page + 1} of {inventoryQuery.data.pagination.totalPages}
                 </span>

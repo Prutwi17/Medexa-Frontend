@@ -350,7 +350,7 @@ export function MedicineDetailPage() {
                   {med.pharmacyOffers.map((offer) => (
                     <div
                       key={offer.inventoryId}
-                      className="flex items-center justify-between rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--medexa-radius-md)] border border-border-subtle bg-surface-soft px-3 py-2 text-xs"
                     >
                       <div>
                         <p className="font-semibold text-ink-primary">{offer.pharmacyName}</p>

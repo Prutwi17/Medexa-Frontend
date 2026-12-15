@@ -175,7 +175,7 @@ export function AdminOrdersPage() {
           ))}
 
           {pagination && pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
               <span className="text-xs text-ink-secondary">
                 Page {pagination.page + 1} of {pagination.totalPages}
               </span>

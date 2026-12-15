@@ -36,7 +36,7 @@ export function PortalLayout({ role }: PortalLayoutProps) {
   };
 
   return (
-    <div className="flex min-h-dvh bg-surface-soft text-ink-primary">
+    <div className="flex min-h-dvh overflow-x-clip bg-surface-soft text-ink-primary">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -120,15 +120,15 @@ export function PortalLayout({ role }: PortalLayoutProps) {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border-subtle bg-surface-canvas px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-border-subtle bg-surface-canvas px-3 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               aria-expanded={sidebarOpen}
               aria-controls="portal-mobile-drawer"
               aria-label={sidebarOpen ? 'Close portal menu' : 'Open portal menu'}
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-primary lg:hidden cursor-pointer"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--medexa-radius-md)] border border-border-subtle text-ink-primary lg:hidden cursor-pointer"
             >
               {sidebarOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -136,12 +136,12 @@ export function PortalLayout({ role }: PortalLayoutProps) {
                 <Menu className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
-            <div>
-              <p className="text-sm font-semibold text-ink-primary">{portalMeta.title}</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-ink-primary">{portalMeta.title}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             {role === 'CUSTOMER' && (
               <>
                 <Link
@@ -159,10 +159,10 @@ export function PortalLayout({ role }: PortalLayoutProps) {
                 <Link
                   to={ROUTES.CUSTOMER_CART}
                   aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ''}`}
-                  className="relative inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-surface-soft"
+                  className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-border-subtle bg-white px-2.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-surface-soft sm:px-3"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-                  <span>Cart</span>
+                  <span className="hidden sm:inline">Cart</span>
                   {cartCount > 0 && (
                     <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#046c4e] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
                       {cartCount}
@@ -172,15 +172,16 @@ export function PortalLayout({ role }: PortalLayoutProps) {
               </>
             )}
             <NotificationBell />
-            <Badge variant="neutral">{role}</Badge>
+            <Badge variant="neutral" className="hidden sm:inline-flex">{role}</Badge>
             <Button
               variant="ghost"
               size="sm"
+              aria-label="Sign out"
               onClick={handleLogout}
-              className="lg:hidden"
+              className="lg:hidden px-2 sm:px-3"
               leftIcon={<LogOut className="h-4 w-4" />}
             >
-              Sign Out
+              <span className="hidden sm:inline">Sign Out</span>
             </Button>
           </div>
         </header>
@@ -224,10 +225,23 @@ export function PortalLayout({ role }: PortalLayoutProps) {
                 );
               })}
             </ul>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
+              <Link
+                to={ROUTES.HOME}
+                onClick={() => setSidebarOpen(false)}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-ink-secondary hover:text-brand-700"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Back to Marketplace</span>
+              </Link>
+              <Button variant="outline" size="sm" onClick={handleLogout} leftIcon={<LogOut className="h-4 w-4" />}>
+                Sign Out
+              </Button>
+            </div>
           </nav>
         )}
 
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 focus:outline-none">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-3 sm:p-6 lg:p-8 focus:outline-none">
           <div className="mx-auto max-w-6xl">
             <Outlet />
           </div>

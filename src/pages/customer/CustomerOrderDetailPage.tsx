@@ -356,7 +356,7 @@ export function CustomerOrderDetailPage() {
                 </div>
 
                 {trackingQuery.data.hasDeliveryProof && (
-                  <div className="flex items-center justify-between rounded-[var(--medexa-radius-sm)] border border-border-subtle p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--medexa-radius-sm)] border border-border-subtle p-3">
                     <span className="flex items-center gap-2 font-semibold text-ink-primary">
                       <ShieldCheck className="h-4 w-4 text-brand-700" aria-hidden="true" />
                       Delivery Handover Proof Recorded ({trackingQuery.data.proofType})

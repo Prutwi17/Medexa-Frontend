@@ -103,7 +103,7 @@ export function HomePage() {
   return (
     <div>
       {/* Full-Viewport Horizontal Hero Banner */}
-      <section className="relative flex min-h-[calc(100dvh-3.75rem)] items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8]">
+      <section className="relative flex items-center overflow-hidden border-b border-border-subtle bg-gradient-to-br from-[#f6fbf9] via-[#eef8f4] to-[#dcf1e8] sm:min-h-[calc(100dvh-3.75rem)]">
         {/* Background Layer (z-0): Decorative Mint Circle, Bottom Wave & + Medical Crosses */}
         <div
           aria-hidden="true"
@@ -136,23 +136,23 @@ export function HomePage() {
         />
 
         {/* Foreground Content Layer (z-20) */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-14 pb-12 sm:px-6 lg:pt-20 lg:pb-14">
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-14">
           <div className="max-w-xl">
-            <h1 className="text-4xl font-bold tracking-tight text-ink-primary sm:text-5xl lg:text-[2.75rem] lg:leading-[1.15]">
+            <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-5xl lg:text-[2.75rem] lg:leading-[1.15]">
               Your trusted
-              <span className="mt-1.5 block text-5xl font-extrabold text-[#046c4e] sm:text-6xl lg:text-[3.65rem] lg:leading-[1.08]">
+              <span className="mt-1.5 block text-4xl font-extrabold text-[#046c4e] sm:text-6xl lg:text-[3.65rem] lg:leading-[1.08]">
                 online pharmacy
               </span>
-              <span className="mt-2 block text-2xl font-bold text-ink-primary sm:text-3xl lg:text-[2.05rem] lg:leading-[1.2]">
+              <span className="mt-2 block text-xl font-bold text-ink-primary sm:text-3xl lg:text-[2.05rem] lg:leading-[1.2]">
                 for genuine medicines &amp; wellness care.
               </span>
             </h1>
 
             {/* Pill Search Bar */}
-            <search className="mt-8">
+            <search className="mt-6 sm:mt-8">
               <form
                 onSubmit={handleSearch}
-                className="flex flex-col gap-2 rounded-full border border-border-subtle bg-white p-1.5 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 rounded-2xl border border-border-subtle bg-white p-2 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center sm:rounded-full sm:p-1.5"
               >
                 <label htmlFor="hero-medicine-search" className="visually-hidden">
                   Search medicines by name, brand, or composition
@@ -178,7 +178,7 @@ export function HomePage() {
                 <Button
                   type="submit"
                   size="md"
-                  className="rounded-full px-6"
+                  className="w-full rounded-xl px-6 sm:w-auto sm:rounded-full"
                   rightIcon={<ArrowRight className="h-4 w-4" />}
                 >
                   Search

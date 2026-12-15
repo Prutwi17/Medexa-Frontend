@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://medexa-backend.onrender.com/api/:path*"
+      "destination": "https://medexa-backend-wel9.onrender.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",

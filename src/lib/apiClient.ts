@@ -34,7 +34,7 @@ export function registerAuthBridge(handlers: {
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: env.apiBaseUrl,
-  timeout: 15000,
+  timeout: 60000,
   withCredentials: true,
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',

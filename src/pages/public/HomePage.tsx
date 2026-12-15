@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -32,6 +32,17 @@ export function HomePage() {
   const [postalInput, setPostalInput] = useState('');
   const [zoneResult, setZoneResult] = useState<DeliveryZoneCheck | null>(null);
   const [rxGuideOpen, setRxGuideOpen] = useState(false);
+  const [isSmViewport, setIsSmViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 640px)');
+    const updateMatch = () => setIsSmViewport(mediaQuery.matches);
+    updateMatch();
+    mediaQuery.addEventListener('change', updateMatch);
+    return () => mediaQuery.removeEventListener('change', updateMatch);
+  }, []);
 
   const navigate = useNavigate();
   const { notify } = useNotifications();
@@ -152,14 +163,14 @@ export function HomePage() {
             <search className="mt-6 sm:mt-8">
               <form
                 onSubmit={handleSearch}
-                className="flex flex-col gap-2 rounded-2xl border border-border-subtle bg-white p-2 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center sm:rounded-full sm:p-1.5"
+                className="flex flex-col gap-2 rounded-2xl border border-border-subtle bg-white p-3 shadow-[var(--medexa-shadow-md)] sm:flex-row sm:items-center sm:rounded-full sm:p-1.5"
               >
                 <label htmlFor="hero-medicine-search" className="visually-hidden">
                   Search medicines by name, brand, or composition
                 </label>
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+                    className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -168,11 +179,15 @@ export function HomePage() {
                     type="search"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search medicines, health products, or brands..."
+                    placeholder={
+                      isSmViewport
+                        ? 'Search medicines, health products, or brands...'
+                        : 'Search medicines'
+                    }
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full min-h-11 rounded-full bg-transparent ps-11 pe-4 text-sm sm:text-base text-ink-primary placeholder:text-ink-muted focus:outline-none"
+                    className="w-full min-h-10 rounded-xl border border-border-subtle bg-surface-soft ps-10 pe-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none sm:min-h-11 sm:rounded-full sm:border-0 sm:bg-transparent sm:ps-11 sm:pe-4 sm:text-base"
                   />
                 </div>
                 <Button

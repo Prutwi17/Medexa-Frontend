@@ -12,6 +12,7 @@ function generateCorrelationId(): string {
 }
 
 let inMemoryAccessToken: string | null = null;
+let inMemoryCsrfToken: string | null = null;
 let sessionRefreshedHandler: ((session: AuthTokenResponse) => void) | null = null;
 let sessionExpiredHandler: (() => void) | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
@@ -22,6 +23,24 @@ export function setAccessToken(token: string | null): void {
 
 export function getAccessToken(): string | null {
   return inMemoryAccessToken;
+}
+
+export function setCsrfToken(token: string | null): void {
+  inMemoryCsrfToken = token;
+}
+
+export function getCookieValue(name: string): string | null {
+  if (typeof document === 'undefined' || !document.cookie) {
+    return null;
+  }
+  const prefix = `${name}=`;
+  for (const rawPart of document.cookie.split(';')) {
+    const part = rawPart.trim();
+    if (part.startsWith(prefix)) {
+      return decodeURIComponent(part.slice(prefix.length));
+    }
+  }
+  return null;
 }
 
 export function registerAuthBridge(handlers: {
@@ -98,6 +117,10 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   }
   if (inMemoryAccessToken && !config.headers.get('Authorization')) {
     config.headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
+  }
+  const csrfValue = getCookieValue('XSRF-TOKEN') ?? inMemoryCsrfToken;
+  if (csrfValue && !config.headers.get('X-XSRF-TOKEN')) {
+    config.headers.set('X-XSRF-TOKEN', csrfValue);
   }
   return config;
 });

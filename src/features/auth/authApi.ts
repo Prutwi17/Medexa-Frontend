@@ -1,4 +1,4 @@
-import { apiClient, unwrapApiResponse } from '@/lib/apiClient';
+import { apiClient, setCsrfToken, unwrapApiResponse } from '@/lib/apiClient';
 import type { ApiResponse } from '@/types/api';
 import type {
   AuthTokenResponse,
@@ -11,7 +11,14 @@ import type {
 } from '@/types/auth';
 
 export const authApi = {
-  initCsrf: () => apiClient.get<ApiResponse<{ headerName: string }>>('/auth/csrf'),
+  initCsrf: async () => {
+    const res = await apiClient.get<ApiResponse<{ headerName: string; token?: string }>>('/auth/csrf');
+    const token = res.data?.data?.token;
+    if (token) {
+      setCsrfToken(token);
+    }
+    return res;
+  },
 
   registerCustomer: (payload: CustomerRegisterPayload) =>
     unwrapApiResponse(apiClient.post<ApiResponse<RegistrationResponse>>('/auth/register/customer', payload)),
@@ -37,6 +44,11 @@ export const authApi = {
   logout: () => apiClient.post<ApiResponse<null>>('/auth/logout'),
 
   logoutAll: () => apiClient.post<ApiResponse<null>>('/auth/logout-all'),
+
+  logoutAllWithToken: (token: string) =>
+    apiClient.post<ApiResponse<null>>('/auth/logout-all', undefined, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
 
   verifyEmail: (token: string) =>
     apiClient.post<ApiResponse<null>>('/auth/verify-email', { token }),
